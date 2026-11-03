@@ -595,8 +595,9 @@
           field("source_id", "Original source", "select", "", {
             items: [["", "Manual entry"], ...sources()],
           }) +
-          field("source_reference", "Source evidence link", "url", "", {
+          field("source_reference", "Source evidence link (optional)", "url", "", {
             wide: true,
+            hint: "Leave blank if you have no link. Otherwise, enter an HTTPS URL.",
           }) +
           field("summary", "Relationship context", "textarea", "", {
             wide: true,
@@ -1650,10 +1651,13 @@
           ) +
           field(
             "source_reference",
-            "Source evidence URL",
+            "Source evidence URL (optional)",
             "url",
             lead.source_reference,
-            { wide: true },
+            {
+              wide: true,
+              hint: "Leave blank if you have no link. Otherwise, enter an HTTPS URL.",
+            },
           ) +
           '<p class="sales-subtle">This correction creates the initial owner/contact/property. Additional original contacts and properties remain in the intake evidence and can be linked after review.</p>',
         (fd) =>
