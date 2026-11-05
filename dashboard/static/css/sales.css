@@ -318,6 +318,27 @@
 .sales-detail-header h1 {
   font-size: 29px;
 }
+.sales-status-control {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+}
+.sales-status-control label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--s-muted);
+}
+.sales-status-control select {
+  width: 180px;
+  font-weight: 600;
+}
+.sales-status-control select:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.sales-status-control small {
+  max-width: 330px;
+}
 .sales-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Owner Sales CRM · Enchanted Havens{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/sales.css', v='872-875') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/sales.css', v='872-875-inline-status') }}">
 <meta name="sales-csrf" content="{{ sales_csrf }}">
 {% endblock %}
 {% block content %}
@@ -15,4 +15,4 @@
     <dialog id="sales-dialog" aria-labelledby="sales-dialog-title"><form id="sales-form"><header><h2 id="sales-dialog-title"></h2><button type="button" data-action="close-dialog" aria-label="Close dialog">×</button></header><div id="sales-form-body"></div><p id="sales-form-error" role="alert" hidden></p><footer><button type="button" data-action="close-dialog">Cancel</button><button type="submit" class="primary" id="sales-save">Save</button></footer></form></dialog>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static',filename='js/sales.js', v='872-875') }}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/sales.js', v='872-875-inline-status') }}" defer></script>{% endblock %}

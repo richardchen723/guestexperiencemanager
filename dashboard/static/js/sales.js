@@ -336,7 +336,9 @@
     if (!d) return "";
     const owner = d.contacts[0];
     const extraContacts = d.contacts.slice(1).map(c=>`<details class="sales-property"><summary>${esc(c.name)}</summary>${contactLine(c)}</details>`).join("");
-    return `<div class="sales-detail-header"><div class="sales-between">${btn("back","← All leads","","link")}${btn("next-lead","Next lead →")}</div><div class="sales-between"><div><h1>${esc(d.owner_name)}</h1>${badge(d.lead_status_label,"purple")}</div><div class="sales-actions">${d.outcome !== "won" ? btn("status","Update status","","primary") : ""}${btn("note","＋ Add note")}${d.outcome === "open" ? btn("task","Schedule task / appointment") : ""}</div></div></div>
+    const statusControl = d.outcome === "won" ? badge(d.lead_status_label,"purple") :
+      `<div class="sales-status-control"><label for="sales-lead-status">Lead status</label><select id="sales-lead-status" aria-describedby="sales-lead-status-help">${options(statusOptions(),d.lead_status)}</select><small id="sales-lead-status-help" role="status" aria-live="polite">Saves automatically.${d.tasks.some(t=>t.status === "open") ? " Closed/Lost cancels open tasks and appointments." : ""}</small></div>`;
+    return `<div class="sales-detail-header"><div class="sales-between">${btn("back","← All leads","","link")}${btn("next-lead","Next lead →")}</div><div class="sales-between"><div><h1>${esc(d.owner_name)}</h1>${statusControl}</div><div class="sales-actions">${btn("note","＋ Add note")}${d.outcome === "open" ? btn("task","Schedule task / appointment") : ""}</div></div></div>
     <div class="sales-owner-grid"><section class="sales-panel"><div class="sales-between"><h2>Owner / contact</h2>${btn("edit-owner","Edit")}</div>${pair("Name",d.owner_name)}${pair("Phone number",owner?.phone)}${pair("Email address",owner?.email)}${pair("Lead source",d.source_name)}${pair("Salesperson",d.assigned_name)}${d.source_reference ? link(d.source_reference,"Source evidence") : ""}${owner?.permissions.filter(p=>["blocked","opted_out"].includes(p.status)).map(p=>`<p>${badge(p.channel+": "+p.status.replaceAll("_"," "),"danger")}</p>`).join("") || ""}${extraContacts}<details><summary>Additional contact details</summary>${d.contacts.map(contactLine).join("")}${btn("add-contact","Add contact")}${btn("link-record","Link existing record")}${pair("Original opportunity title",d.title)}${pair("Owner account",d.account_name)}${pair("Captured",date(d.created_at))}</details></section>
     <section class="sales-panel"><div class="sales-between"><h2>Property</h2>${d.outcome !== "won" ? btn("add-property","Add property") : ""}</div>${d.properties.map(p=>`<article class="sales-property"><div class="sales-between"><strong>${esc(p.address || "Address not entered")}</strong>${btn("edit-property","Edit",`data-id="${p.id}"`)}</div>${pair("Bedrooms",p.bedrooms)}${pair("Bathrooms",p.bathrooms)}${pair("Special features / amenities",p.amenities.join(" · "))}${p.name || p.market || p.property_type || p.rental_status || p.listing_id ? `<details><summary>Additional property details</summary>${pair("Saved property name",p.name)}${pair("Market",p.market)}${pair("Property type",p.property_type)}${pair("Rental status",p.rental_status)}${pair("Operational listing",p.listing_id)}</details>` : ""}</article>`).join("") || '<p class="sales-subtle">No property details yet.</p>'}</section></div>
     <div class="sales-detail-grid"><section class="sales-panel"><div class="sales-between"><h2>Internal notes</h2>${btn("note","＋ Add note","","primary")}</div>${d.summary ? `<details class="sales-legacy-context" open><summary>Earlier internal notes</summary><p class="sales-plain">${esc(d.summary)}</p></details>` : ""}${d.discovery_notes ? `<details><summary>Earlier discovery notes</summary><p class="sales-plain">${esc(d.discovery_notes)}</p></details>` : ""}<div class="sales-timeline" id="sales-notes">${d.notes.map(activityHTML).join("") || '<p class="sales-subtle">Add notes from your conversations and follow-ups.</p>'}</div>${d.notes_before ? btn("more-notes","Load earlier notes",`data-before="${d.notes_before}"`) : ""}</section><aside>${tasksPanel(d)}</aside></div>
@@ -459,6 +461,34 @@
       { version: state.deal.version, ...data },
       method,
     );
+  async function saveLeadStatus(control) {
+    const deal = state.deal, status = control.value, ticket = state.request;
+    if (!deal || control.disabled || status === deal.lead_status) return;
+    const feedback = $("#sales-lead-status-help");
+    const stillCurrent = () => state.view === "detail" && state.deal === deal && state.request === ticket;
+    control.disabled = true;
+    control.setAttribute("aria-busy", "true");
+    feedback.textContent = "Saving…";
+    note("", true);
+    try {
+      const updated = await mutation(`leads/${deal.id}/status`,
+        {version: deal.version, lead_status: status}, "POST", crypto.randomUUID());
+      if (!stillCurrent()) return;
+      state.deal = {...updated, notes: deal.notes, notes_before: deal.notes_before};
+      await render();
+      $("#sales-lead-status-help").textContent = "Saved." +
+        (updated.tasks.some(t=>t.status === "open") ? " Closed/Lost cancels open tasks and appointments." : "");
+      $("#sales-lead-status").focus();
+    } catch (e) {
+      if (!stillCurrent()) return;
+      control.value = deal.lead_status;
+      feedback.textContent = "Status was not saved.";
+      note(e.message, true);
+    } finally {
+      control.disabled = false;
+      control.removeAttribute("aria-busy");
+    }
+  }
   async function handle(action, el) {
     const d = state.deal;
     if (action === "close-dialog") {
@@ -547,12 +577,6 @@
         field("phone","Phone number","text",c?.phone) + field("email","Email address","email",c?.email) +
         field("assigned_user_id","Salesperson","select",d.assigned_user_id,{items:personOptions()}),
         fd=>dealMutation("owner",{owner_name:fd.get("owner_name"),phone:fd.get("phone"),email:fd.get("email"),assigned_user_id:fd.get("assigned_user_id") ? Number(fd.get("assigned_user_id")) : null,contact_id:c?.id,contact_version:c?.version}));
-      return;
-    }
-    if (action === "status") {
-      modal("Update status",field("lead_status","Lead status","select",d.lead_status,{items:statusOptions(),wide:true}) +
-        (d.tasks.some(t=>t.status === "open") ? '<p class="sales-subtle">Closed/Lost cancels this lead’s open tasks and appointments. Their history stays saved.</p>' : ""),
-        fd=>dealMutation("status",{lead_status:fd.get("lead_status")}),"Update status");
       return;
     }
     if (action === "note") {
@@ -1588,6 +1612,7 @@
     }
   });
   root.addEventListener("change", (event) => {
+    if (event.target.id === "sales-lead-status") { saveLeadStatus(event.target); return; }
     if(event.target.id === "sales-calendar-user") {state.calendarUser=event.target.value; state.calendarPage=1; render(); return;}
     if (event.target.matches("[data-filter]")) {
       const k = event.target.dataset.filter;
