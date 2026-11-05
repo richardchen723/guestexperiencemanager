@@ -760,3 +760,25 @@
     padding-top: 4px;
   }
 }
+/* Simplified caller workspace: tickets 872–875. */
+.sales-owner-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.sales-owner-grid .sales-panel { min-width:0; }
+.sales details > summary { cursor:pointer; color:var(--text-secondary,#5c6474); padding:8px 0; }
+.sales-timeline p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.sales-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border:1px solid #e2e5ed; border-radius:12px; overflow:hidden; background:#fff; }
+.sales-calendar-day { min-height:250px; padding:12px 8px; border-right:1px solid #e2e5ed; min-width:0; }
+.sales-calendar-day:last-child { border-right:0; }
+.sales-calendar-day h3 { font-size:13px; margin:0 0 16px; }
+.sales-calendar-day.is-today { background:#f6f3ff; }
+.sales-calendar-event { border-left:3px solid #7d5bc4; border-radius:4px; background:#f4f2fa; padding:10px; margin:0 0 10px; overflow-wrap:anywhere; }
+.sales-calendar-event p { margin:6px 0; }
+.sales-calendar-event small { display:block; margin:8px 0; color:#596177; }
+.sales .leads-table td { overflow-wrap:anywhere; }
+.sales .leads-table table { min-width:850px; }
+.sales .sales-legacy-context { margin-bottom:20px; }
+@media (max-width:1100px) { .sales-calendar { grid-template-columns:repeat(3,minmax(0,1fr)); } .sales-calendar-day { border-bottom:1px solid #e2e5ed; } }
+@media (max-width:700px) { .sales-owner-grid { grid-template-columns:1fr; } .sales-calendar { grid-template-columns:1fr; } .sales-calendar-day { min-height:100px; border-right:0; } .sales-detail-header .sales-between { gap:16px; align-items:flex-start; flex-wrap:wrap; } }
+@media (max-width:760px) {
+  .sales-detail-grid > aside { order:initial; }
+  .sales-detail-header > .sales-between:first-child { flex-direction:row; align-items:center; }
+}

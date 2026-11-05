@@ -13,9 +13,10 @@ from .models import (Account, AccountContact, Activity, Command, Contact, Deal, 
 from .workflows import WorkflowMixin
 from .relationships import RelationshipMixin
 from .queries import QueryMixin
+from .caller import CallerMixin
 
 
-class SalesService(WorkflowMixin, RelationshipMixin, QueryMixin):
+class SalesService(CallerMixin, WorkflowMixin, RelationshipMixin, QueryMixin):
     def __init__(self, db, *, actor, actor_name, users, manager=False, can_export=False,
                  now=None, listings=None):
         self.db = db
@@ -119,7 +120,7 @@ class SalesService(WorkflowMixin, RelationshipMixin, QueryMixin):
         return self.db.scalar(select(Task).where(Task.deal_id == deal.id, Task.status == "open", Task.is_primary.is_(True)))
 
     def validate_active(self, deal):
-        if deal.outcome == "open" and deal.stage > 0:
+        if deal.lead_status is None and deal.outcome == "open" and deal.stage > 0:
             if not deal.assigned_user_id or not self.primary(deal):
                 raise v.SalesError("Active opportunities need an assigned salesperson and a primary next action with a due time.")
 
@@ -141,7 +142,7 @@ class SalesService(WorkflowMixin, RelationshipMixin, QueryMixin):
             result = existing
         else:
             result = Task(deal_id=deal.id, title=title, assigned_user_id=assigned, due_at=due,
-                          is_primary=True, kind=v.choice(data.get("kind", "followup"), ("followup", "meeting", "research"), "task kind"))
+                          is_primary=True, kind=v.choice(data.get("kind", "followup"), ("followup", "call", "meeting", "research"), "task kind"))
             self.db.add(result)
         self.db.flush()
         return result
@@ -292,7 +293,7 @@ class SalesService(WorkflowMixin, RelationshipMixin, QueryMixin):
                 raise v.SalesError("Supporting sales tasks require an open opportunity.")
             task = Task(deal_id=deal.id, title=v.string(data.get("title"), "Task title", 500, True),
                         assigned_user_id=self.user(data.get("assigned_user_id", deal.assigned_user_id), True),
-                        due_at=self.task_time(data), kind=v.choice(data.get("kind", "followup"), ("followup", "meeting", "research"), "task kind"))
+                        due_at=self.task_time(data), kind=v.choice(data.get("kind", "followup"), ("followup", "call", "meeting", "research"), "task kind"))
             self.db.add(task)
         else:
             task = self.row(Task, data.get("task_id"), lock=True)

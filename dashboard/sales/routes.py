@@ -110,11 +110,15 @@ def page(identity=None):
     session.setdefault('sales_csrf',secrets.token_urlsafe(32))
     return render_template('sales/index.html',sales_csrf=session['sales_csrf'],sales_deal_id=identity)
 
+@sales_bp.get('/import-guide')
+def import_guide():
+    return render_template('sales/import-guide.html')
+
 
 @sales_bp.get('/api/bootstrap')
 @endpoint()
 def bootstrap(service):
-    return {'users':list(service.users.values()),'listings':list(service.listings.values()),'stages':v.STAGES,'markets':v.MARKETS,
+    return {'users':list(service.users.values()),'listings':list(service.listings.values()),'stages':v.STAGES,'markets':v.MARKETS,'lead_statuses':v.LEAD_STATUSES,
             'settings':service.settings_dict(),'can_manage':service.manager,'can_export':service.can_export,
             'current_user_id':g.sales_user.user_id if g.sales_user else None,
             'sources':[{'id':s.id,'name':s.name,'kind':s.kind,'active':s.active,'version':s.version} for s in service.db.scalars(select(Source).order_by(Source.name))]}
@@ -127,6 +131,14 @@ def listing(service): return service.listing(request.args)
 @sales_bp.get('/api/tasks')
 @endpoint()
 def tasks(service): return service.tasks_listing(request.args)
+
+@sales_bp.get('/api/calendar')
+@endpoint()
+def calendar(service): return service.calendar(request.args)
+
+@sales_bp.get('/api/caller-report')
+@endpoint()
+def caller_report(service): return service.caller_report(request.args)
 
 @sales_bp.get('/api/pipeline')
 @endpoint()
@@ -157,9 +169,18 @@ def activities(service,identity):
     rows=service.db.scalars(select(Activity).where(Activity.deal_id==identity,Activity.id<before).order_by(Activity.id.desc()).limit(100)).all()
     return {'activities':[{c.name:getattr(a,c.name) for c in a.__table__.columns} for a in rows],'next_before':rows[-1].id if len(rows)==100 else None}
 
+@sales_bp.get('/api/leads/<int:identity>/notes')
+@endpoint()
+def notes(service,identity):
+    service.deal(identity)
+    try: before=int(request.args.get('before',2147483647))
+    except (TypeError,ValueError): raise v.SalesError('Invalid note cursor.') from None
+    rows=service.db.scalars(select(Activity).where(Activity.deal_id==identity,Activity.kind=='note',Activity.id<before).order_by(Activity.id.desc()).limit(51)).all()
+    return {'notes':[{c.name:getattr(a,c.name) for c in a.__table__.columns} for a in rows[:50]],'next_before':rows[49].id if len(rows)>50 else None}
+
 @sales_bp.post('/api/leads')
 @endpoint(mutation=True)
-def create(service,data): return service.create(data)
+def create(service,data): return service.capture_lead(data) if 'owner_name' in data else service.create(data)
 
 @sales_bp.patch('/api/leads/<int:identity>')
 @endpoint(mutation=True)
@@ -171,7 +192,7 @@ def add_action(path,method):
     action.__name__=method
     sales_bp.add_url_rule('/api/leads/<int:identity>/'+path,method,endpoint(mutation=True)(action),methods=['POST'])
 
-for path,method in [('activities','add_activity'),('tasks','task_action'),('relationships','relationship'),
+for path,method in [('status','update_lead_status'),('owner','edit_owner'),('caller-tasks','caller_task_action'),('activities','add_activity'),('tasks','task_action'),('relationships','relationship'),
                     ('permissions','permission'),('qualification','qualify'),('assessment','assess'),
                     ('transition','transition'),('proposals','create_proposal'),('proposal-actions','proposal_action'),
                     ('sign','sign'),('onboarding','onboarding')]: add_action(path,method)
@@ -213,6 +234,11 @@ def import_preview(service):
     data=g.sales_payload; result=imports.preview(service,data)
     result['preview_token']=URLSafeTimedSerializer(current_app.secret_key,salt='sales-import').dumps({'actor':service.actor,'fingerprint':result['fingerprint']}) if result['valid'] else None
     return result
+
+@sales_bp.get('/api/import/template.csv')
+@endpoint()
+def import_template(service):
+    return Response(imports.template_csv(), mimetype='text/csv', headers={'Content-Disposition': 'attachment; filename="sales-leads-template.csv"'})
 
 @sales_bp.post('/api/import/commit')
 @endpoint(mutation=True)

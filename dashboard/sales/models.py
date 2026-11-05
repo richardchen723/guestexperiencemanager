@@ -91,6 +91,8 @@ class Deal(Versioned, Base):
                      CheckConstraint("currency = 'USD'", name="sales_deal_usd"),)
     id = Column(Integer, primary_key=True)
     title = Column(String(240), nullable=False)
+    # Caller status is separate from the retained commercial stage history.
+    lead_status = Column(String(30), index=True)
     account_id = Column(Integer, ForeignKey("sales.accounts.id"), index=True)
     source_id = Column(Integer, ForeignKey("sales.sources.id"), nullable=False, index=True)
     source_reference = Column(Text)
@@ -300,6 +302,8 @@ def migrate(connection):
     connection.execute(text("SELECT pg_advisory_xact_lock(84320261028)"))
     connection.execute(CreateSchema("sales", if_not_exists=True))
     Base.metadata.create_all(connection)
+    connection.execute(text("ALTER TABLE sales.deals ADD COLUMN IF NOT EXISTS lead_status VARCHAR(30)"))
+    connection.execute(text("CREATE INDEX IF NOT EXISTS ix_sales_deals_lead_status ON sales.deals (lead_status)"))
     connection.execute(text("ALTER TABLE sales.contact_permissions ADD COLUMN IF NOT EXISTS endpoint_value VARCHAR(320)"))
     connection.execute(text("INSERT INTO sales.settings (id, version, timezone, created_at, updated_at) VALUES (1, 1, 'America/Los_Angeles', now(), now()) ON CONFLICT (id) DO NOTHING"))
     connection.execute(text("""CREATE OR REPLACE FUNCTION sales.reject_history_edit() RETURNS trigger AS $$

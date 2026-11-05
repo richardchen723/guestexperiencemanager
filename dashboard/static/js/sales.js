@@ -32,7 +32,12 @@
     view: "leads",
     tab: "overview",
     deal: null,
-    filters: { queue: "all" },
+    filters: { queue: "all", sort: "created" },
+    leadIds: [],
+    visitedIds: new Set(),
+    calendarStart: null,
+    calendarPage: 1,
+    calendarUser: "",
     page: 1,
     boardPages: {},
     request: 0,
@@ -115,6 +120,7 @@
     url
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`
       : "—";
+  const statusOptions = () => ["new","contacted","qualified","closed_lost"].map(key => [key,state.boot.lead_statuses[key]]);
   const personOptions = () => [
     ["", "Unassigned"],
     ...state.boot.users.map((u) => [u.id, u.name]),
@@ -234,38 +240,12 @@
     }
   });
   function filterUI() {
-    const f = state.filters,
-      advanced = $(".sales-more-filters")?.open,
-      focused = document.activeElement?.id === "sales-search",
+    const f = state.filters, focused = document.activeElement?.id === "sales-search",
       cursor = focused ? document.activeElement.selectionStart : null;
-    $("#sales-filters").hidden = ["detail", "settings"].includes(state.view);
+    $("#sales-filters").hidden = ["detail", "settings", "tasks"].includes(state.view);
     if ($("#sales-filters").hidden) return;
-    $("#sales-filters").innerHTML = `<div class="sales-queues">${[
-      ["all", "All opportunities"],
-      ["attention", "Needs attention"],
-      ["today", "Due today"],
-      ["overdue", "Overdue"],
-      ["replies", "Needs reply"],
-      ["unassigned", "Unassigned"],
-      ["missing_action", "Missing next action"],
-      ["nurture_due", "Nurture due"],
-      ["handoffs", "Pending handoffs"],
-    ]
-      .map(([id, label]) =>
-        btn(
-          "queue",
-          label,
-          `data-value="${id}"`,
-          f.queue === id ? "active" : "",
-        ),
-      )
-      .join(
-        "",
-      )}</div><div class="sales-filterbar"><input aria-label="Search owners, contacts and properties" id="sales-search" placeholder="Search owners, contacts, properties…" value="${esc(f.search || "")}"><select aria-label="Assigned salesperson" data-filter="assigned_user_id">${options([["", "All salespeople"], ["unassigned", "Unassigned"], ...state.boot.users.map((u) => [u.id, u.name])], f.assigned_user_id)}</select><select aria-label="Market" data-filter="market">${options([["", "All markets"], ...state.boot.markets], f.market)}</select><select aria-label="Source" data-filter="source_id">${options([["", "All sources"], ...state.boot.sources.map((s) => [s.id, s.name])], f.source_id)}</select><select aria-label="Outcome" data-filter="outcome">${options([["", "All outcomes"], ...["open", "won", "nurture", "lost", "disqualified"]], f.outcome)}</select>${btn("clear-filters", "Reset")}</div><details class="sales-more-filters" ${advanced ? "open" : ""}><summary>Date range & saved views</summary><div class="sales-toolbar"><div class="sales-actions"><label>Created from <input type="date" aria-label="Created from" data-filter="created_from" value="${esc(f.created_from || "")}"></label><label>to <input type="date" aria-label="Created to" data-filter="created_to" value="${esc(f.created_to || "")}"></label></div><div class="sales-actions">${btn("save-view", "Save view")}${btn("load-view", "Load saved view")}${state.boot.can_export ? btn("export", "Export CSV") : ""}</div></div></details>`;
-    if (focused) {
-      $("#sales-search").focus();
-      $("#sales-search").setSelectionRange(cursor, cursor);
-    }
+    $("#sales-filters").innerHTML = `<div class="sales-filterbar"><input aria-label="Search owners, contacts and properties" id="sales-search" placeholder="Search name, phone, email or address…" value="${esc(f.search || "")}"><select aria-label="Salesperson" data-filter="assigned_user_id">${options([["", "All salespeople"], ["unassigned", "Unassigned"], ...state.boot.users.map(u => [u.id,u.name])], f.assigned_user_id)}</select><select aria-label="Lead status" data-filter="lead_status">${options([["", "All statuses"], ...statusOptions(), ["won", "Won / signed (existing)"]],f.lead_status)}</select>${btn("clear-filters","Reset")}</div><div class="sales-toolbar"><div class="sales-actions"><label>From <input type="date" aria-label="From date" data-filter="created_from" value="${esc(f.created_from || "")}"></label><label>To <input type="date" aria-label="To date" data-filter="created_to" value="${esc(f.created_to || "")}"></label></div><div class="sales-actions">${btn("save-view","Save view")}${btn("load-view","Load saved view")}${state.boot.can_export ? btn("export","Export CSV") : ""}</div></div>`;
+    if (focused) { $("#sales-search").focus(); $("#sales-search").setSelectionRange(cursor,cursor); }
   }
   async function refreshBootstrap() {
     state.boot = await api("bootstrap");
@@ -286,14 +266,18 @@
       let html;
       if (state.view === "leads") {
         const result = await api("leads?" + query({ page: state.page }));
+        state.visitedIds.clear();
+        state.leadIds = result.deals.map(d => d.id);
+        state.listTotal = result.total; state.listSize = result.page_size;
         html = leadList(result);
       } else if (state.view === "pipeline") {
         const result = await api("pipeline?" + query(state.boardPages));
         html = pipeline(result);
       } else if (state.view === "reports") {
-        html = reports(await api("reports?" + query({})));
+        const [simple, legacy] = await Promise.all([api("caller-report?" + query({})), api("reports?" + query({}))]);
+        html = callerReports(simple,legacy);
       } else if (state.view === "tasks") {
-        html = taskList(await api("tasks?" + query({ page: state.page })));
+        html = await calendarView();
       } else if (state.view === "settings") {
         html = settingsView();
       } else {
@@ -314,24 +298,12 @@
   function pager(page, total, size, extra = "") {
     return `<div class="sales-pages">${btn("page", "←", `data-page="${page - 1}" ${extra} ${page <= 1 ? "disabled" : ""} aria-label="Previous page"`)}<span>Page ${page} of ${Math.max(1, Math.ceil(total / size))}</span>${btn("page", "→", `data-page="${page + 1}" ${extra} ${page * size >= total ? "disabled" : ""} aria-label="Next page"`)}</div>`;
   }
+  const contactValues = (d,key) => [...new Set(d.contact_summary.map(c => c[key]).filter(Boolean))].map(esc).join("<br>") || "—";
   function leadCard(d) {
-    return `<article class="sales-card"><div class="sales-between"><small>${esc(d.code)}</small>${badge(d.outcome === "open" ? d.stage_label : d.outcome, d.outcome === "won" ? "green" : "purple")}</div><h4><a href="/sales/leads/${d.id}" data-deal="${d.id}">${esc(d.title)}</a></h4><p>${esc(d.account_name || "Owner to confirm")} · ${d.property_count} properties</p><p>${esc(
-      d.properties
-        .map((p) => p.market)
-        .filter(Boolean)
-        .join(" · ") || "Market to confirm",
-    )}</p><div class="sales-between"><strong>${money(d.annual_management_revenue)}</strong><small>${esc(d.assigned_name)}</small></div><div class="next">${d.primary_task ? `${esc(d.primary_task.title)}<p>${d.overdue ? badge("Overdue", "danger") : ""} ${date(d.primary_task.due_at)}</p>` : d.outcome === "won" ? `Operations: ${esc(d.handoff_status)}` : "No next action"}${d.needs_reply ? badge("Needs reply", "warn") : ""}</div></article>`;
+    return `<article class="sales-card"><h3><a href="/sales/leads/${d.id}" data-deal="${d.id}">${esc(d.owner_name)}</a></h3>${pair("Phone number",d.contact_summary.map(c=>c.phone).filter(Boolean).join(" · "))}${pair("Email address",d.contact_summary.map(c=>c.email).filter(Boolean).join(" · "))}${pair("Property address",d.properties.map(p=>p.address).filter(Boolean).join(" · "))}${pair("Salesperson",d.assigned_name)}${pair("Lead status",d.lead_status_label)}</article>`;
   }
   function leadList(r) {
-    return `<div class="sales-toolbar"><span>${r.total} opportunities · owners and properties remain linked</span><select aria-label="Sort opportunities" data-filter="sort">${options(
-      [
-        ["updated", "Recently updated"],
-        ["created", "Recently captured"],
-        ["title", "Opportunity title"],
-        ["stage", "Pipeline stage"],
-      ],
-      state.filters.sort || "updated",
-    )}</select></div>${r.total ? `<div class="sales-table-wrap leads-table"><table><thead><tr><th>Opportunity / owner</th><th>Properties / market</th><th>Stage</th><th>Salesperson</th><th>Next action</th><th>Annual management</th><th>Source</th><th>Last contact</th></tr></thead><tbody>${r.deals.map((d) => `<tr><td><strong><a href="/sales/leads/${d.id}" data-deal="${d.id}">${esc(d.title)}</a></strong><small>${esc(d.code)} · ${esc(d.account_name || "Owner to confirm")}</small>${d.is_test ? badge("Internal test", "warn") : ""}</td><td>${d.property_count} properties<small>${esc([...new Set(d.properties.map((p) => p.market).filter(Boolean))].join(" · ") || "To confirm")}</small></td><td>${badge(d.outcome === "open" ? d.stage_label : d.outcome, d.outcome === "won" ? "green" : "purple")}<small>${d.days_in_stage} days in stage</small></td><td>${esc(d.assigned_name)}</td><td>${d.primary_task ? `${esc(d.primary_task.title)}<small>${date(d.primary_task.due_at)}</small>` : "—"}${d.overdue ? badge("Overdue", "danger") : ""}${d.needs_reply ? badge("Needs reply", "warn") : ""}</td><td>${money(d.annual_management_revenue)}${d.unassessed_property_count ? `<small>${d.unassessed_property_count} unassessed</small>` : ""}</td><td>${esc(d.source_name)}</td><td><small>In: ${date(d.last_inbound_at)}</small><small>Out: ${date(d.last_outbound_at)}</small></td></tr>`).join("")}</tbody></table></div><div class="sales-mobile-cards">${r.deals.map(leadCard).join("")}</div>` : `<div class="sales-empty"><h2>No opportunities in this view</h2><p>Capture a new owner relationship or adjust your filters.</p>${btn("create", "＋ New opportunity", "", "primary")}</div>`}<div class="sales-toolbar"><span>All amounts USD · unknown estimates remain unassessed</span>${pager(r.page, r.total, r.page_size)}</div>`;
+    return `<div class="sales-toolbar"><span>${r.total} leads</span><select aria-label="Sort leads" data-filter="sort">${options([["created","Newest added"],["updated","Recently updated"],["title","Owner name"]], state.filters.sort || "created")}</select></div>${r.total ? `<div class="sales-table-wrap leads-table"><table><thead><tr><th>Owner's name</th><th>Phone number</th><th>Email address</th><th>Property address</th><th>Salesperson</th><th>Lead status</th></tr></thead><tbody>${r.deals.map(d=>`<tr><td><a href="/sales/leads/${d.id}" data-deal="${d.id}"><strong>${esc(d.owner_name)}</strong></a></td><td>${contactValues(d,"phone")}</td><td>${contactValues(d,"email")}</td><td>${d.properties.map(p=>p.address).filter(Boolean).map(esc).join("<br>") || "—"}</td><td>${esc(d.assigned_name)}</td><td>${badge(d.lead_status_label,d.lead_status === "closed_lost" ? "" : "purple")}</td></tr>`).join("")}</tbody></table></div><div class="sales-mobile-cards">${r.deals.map(leadCard).join("")}</div>` : '<p class="sales-empty">No leads match this view.</p>'}${pager(r.page,r.total,r.page_size)}`;
   }
   function pipeline(r) {
     return `<div class="sales-toolbar"><span>8 stages · move an opportunity from its detail page after reviewing requirements</span><span>${Object.entries(
@@ -345,9 +317,11 @@
   async function openDeal(id, push = true) {
     const ticket = ++state.request;
     try {
-      const d = await api("leads/" + id);
+      const [d, notes] = await Promise.all([api("leads/" + id), api(`leads/${id}/notes`)]);
+      d.notes = notes.notes; d.notes_before = notes.next_before;
       if (ticket !== state.request) return;
       state.deal = d;
+      state.visitedIds.add(d.id);
       state.view = "detail";
       if (push) history.pushState({ deal: id }, "", `/sales/leads/${id}`);
       await render();
@@ -360,20 +334,13 @@
   function detailView() {
     const d = state.deal;
     if (!d) return "";
-    return `<div class="sales-detail-header">${btn("back", "← All opportunities", "", "link")}<div class="sales-between"><div><h1>${esc(d.title)}</h1><p>${esc(d.code)} · ${esc(d.account_name || "Owner to confirm")} · ${d.property_count} properties ${badge(d.outcome === "open" ? d.stage_label : d.outcome, "purple")}</p></div><div class="sales-actions">${btn("edit", "Edit opportunity")}${d.outcome !== "won" ? btn("transition", d.outcome === "open" ? "Change stage / outcome" : "Reopen opportunity") : ""}</div></div></div><div class="sales-detail-grid"><div><nav class="sales-tabs sales-detail-tabs" aria-label="Opportunity sections">${[
-      ["overview", "Overview"],
-      ["activity", "Activity"],
-      ["qualification", "Qualification"],
-      ["commercial", "Proposals"],
-      ["onboarding", "Onboarding"],
-    ]
-      .map(
-        ([id, label]) =>
-          `<button data-action="detail-tab" data-tab="${id}" aria-current="${state.tab === id ? "page" : "false"}">${label}</button>`,
-      )
-      .join(
-        "",
-      )}</nav>${detailBody(d)}</div><aside><section class="sales-panel accent"><h3>${d.outcome === "won" ? "Operations handoff" : "Next best action"}</h3>${d.outcome === "won" ? `<strong>${esc(d.handoff?.status.replace("_", " "))}</strong><p>${esc(state.boot.users.find((u) => u.id === d.handoff?.assigned_user_id)?.name || "Former team member")}</p>${btn("detail-tab", "View onboarding", 'data-tab="onboarding"')}` : `${d.primary_task ? `<strong>${esc(d.primary_task.title)}</strong><p>${date(d.primary_task.due_at)}<br>${esc(d.primary_task.assigned_name)}</p>${d.overdue ? badge("Overdue", "danger") : ""}` : "<p>Assign a concrete next step and due time.</p>"}<div class="sales-actions">${["open", "nurture"].includes(d.outcome) ? btn("next-action", d.primary_task ? "Change next action" : "Set next action", "", "primary") : ""}${d.primary_task ? btn("complete-task", "Complete", `data-id="${d.primary_task.id}"`) : ""}</div>`}${d.needs_reply ? `<p>${badge("Owner reply needs attention", "warn")}</p>${btn("acknowledge", "Mark reply reviewed")}` : ""}</section><section class="sales-panel sales-context"><h3>Relationship context</h3>${pair("Salesperson", d.assigned_name)}${pair("Original source", d.source_name)}${pair("Captured", date(d.created_at))}${pair("Annual management", money(d.annual_management_revenue))}${pair("Last inbound", date(d.last_inbound_at))}${pair("Last outbound", date(d.last_outbound_at))}${link(d.source_reference, "View source evidence")}</section><section class="sales-panel"><h3>Record quality</h3><p class="sales-compact">Shared contact details suggest a match; confirm the identity before merging.</p>${btn("duplicates", "Review possible duplicates")}<p class="sales-compact">${d.notice_status.map((n) => `${n.count} ${esc(n.status)} alerts`).join(" · ") || "No queued alerts"}</p></section></aside></div>`;
+    const owner = d.contacts[0];
+    const extraContacts = d.contacts.slice(1).map(c=>`<details class="sales-property"><summary>${esc(c.name)}</summary>${contactLine(c)}</details>`).join("");
+    return `<div class="sales-detail-header"><div class="sales-between">${btn("back","← All leads","","link")}${btn("next-lead","Next lead →")}</div><div class="sales-between"><div><h1>${esc(d.owner_name)}</h1>${badge(d.lead_status_label,"purple")}</div><div class="sales-actions">${d.outcome !== "won" ? btn("status","Update status","","primary") : ""}${btn("note","＋ Add note")}${d.outcome === "open" ? btn("task","Schedule task / appointment") : ""}</div></div></div>
+    <div class="sales-owner-grid"><section class="sales-panel"><div class="sales-between"><h2>Owner / contact</h2>${btn("edit-owner","Edit")}</div>${pair("Name",d.owner_name)}${pair("Phone number",owner?.phone)}${pair("Email address",owner?.email)}${pair("Lead source",d.source_name)}${pair("Salesperson",d.assigned_name)}${d.source_reference ? link(d.source_reference,"Source evidence") : ""}${owner?.permissions.filter(p=>["blocked","opted_out"].includes(p.status)).map(p=>`<p>${badge(p.channel+": "+p.status.replaceAll("_"," "),"danger")}</p>`).join("") || ""}${extraContacts}<details><summary>Additional contact details</summary>${d.contacts.map(contactLine).join("")}${btn("add-contact","Add contact")}${btn("link-record","Link existing record")}${pair("Original opportunity title",d.title)}${pair("Owner account",d.account_name)}${pair("Captured",date(d.created_at))}</details></section>
+    <section class="sales-panel"><div class="sales-between"><h2>Property</h2>${d.outcome !== "won" ? btn("add-property","Add property") : ""}</div>${d.properties.map(p=>`<article class="sales-property"><div class="sales-between"><strong>${esc(p.address || "Address not entered")}</strong>${btn("edit-property","Edit",`data-id="${p.id}"`)}</div>${pair("Bedrooms",p.bedrooms)}${pair("Bathrooms",p.bathrooms)}${pair("Special features / amenities",p.amenities.join(" · "))}${p.name || p.market || p.property_type || p.rental_status || p.listing_id ? `<details><summary>Additional property details</summary>${pair("Saved property name",p.name)}${pair("Market",p.market)}${pair("Property type",p.property_type)}${pair("Rental status",p.rental_status)}${pair("Operational listing",p.listing_id)}</details>` : ""}</article>`).join("") || '<p class="sales-subtle">No property details yet.</p>'}</section></div>
+    <div class="sales-detail-grid"><section class="sales-panel"><div class="sales-between"><h2>Internal notes</h2>${btn("note","＋ Add note","","primary")}</div>${d.summary ? `<details class="sales-legacy-context" open><summary>Earlier internal notes</summary><p class="sales-plain">${esc(d.summary)}</p></details>` : ""}${d.discovery_notes ? `<details><summary>Earlier discovery notes</summary><p class="sales-plain">${esc(d.discovery_notes)}</p></details>` : ""}<div class="sales-timeline" id="sales-notes">${d.notes.map(activityHTML).join("") || '<p class="sales-subtle">Add notes from your conversations and follow-ups.</p>'}</div>${d.notes_before ? btn("more-notes","Load earlier notes",`data-before="${d.notes_before}"`) : ""}</section><aside>${tasksPanel(d)}</aside></div>
+    <details class="sales-panel"><summary>Activity history</summary><div class="sales-timeline" id="sales-timeline">${d.activities.map(activityHTML).join("")}</div>${d.activity_has_more ? btn("more-activity","Load earlier activity",`data-before="${Math.min(...d.activities.map(a=>a.id))}"`) : ""}</details>`;
   }
   function detailBody(d) {
     if (state.tab === "overview")
@@ -406,10 +373,36 @@
     }</article>`;
   }
   function tasksPanel(d) {
-    return `<section class="sales-panel"><div class="sales-between"><h3>Tasks & appointments</h3>${btn("task", "＋ Add task")}</div>${d.tasks.map((t) => `<div class="sales-task"><strong>${esc(t.title)}</strong> ${badge(t.is_primary ? "Primary next action" : t.kind)} ${badge(t.status, t.overdue ? "danger" : "")}<small>${date(t.due_at)} · ${esc(t.assigned_name)}</small>${t.status === "open" ? `${btn("complete-task", "Complete", `data-id="${t.id}"`)} ${btn("reschedule", "Reschedule", `data-id="${t.id}"`)} ${btn("cancel-task", "Cancel", `data-id="${t.id}"`)}` : ""}${t.outcome ? `<p>${esc(t.outcome)}</p>` : ""}</div>`).join("") || "<p>No tasks yet.</p>"}</section>`;
+    return `<section class="sales-panel"><div class="sales-between"><h3>Tasks & appointments</h3>${d.outcome === "open" ? btn("task", "＋ Add task") : ""}</div>${d.tasks.map((t) => `<div class="sales-task"><strong>${esc(t.title)}</strong> ${badge(t.is_primary ? "Primary next action" : t.kind)} ${badge(t.status, t.overdue ? "danger" : "")}<small>${date(t.due_at)} · ${esc(t.assigned_name)}</small>${t.status === "open" ? `${btn("complete-task", "Complete", `data-id="${t.id}"`)} ${btn("reschedule", "Reschedule", `data-id="${t.id}"`)} ${btn("cancel-task", "Cancel", `data-id="${t.id}"`)}` : ""}${t.outcome ? `<p>${esc(t.outcome)}</p>` : ""}</div>`).join("") || "<p>No tasks yet.</p>"}</section>`;
   }
   function taskList(r) {
     return `<div class="sales-toolbar"><span>${r.total} open tasks and appointments · ${esc(state.boot.settings.timezone)}</span></div><section class="sales-panel">${r.tasks.map((t) => `<div class="sales-task"><div class="sales-between"><strong>${esc(t.title)}</strong>${badge(t.kind, t.overdue ? "danger" : "")}</div><p><a href="/sales/leads/${t.deal_id}" data-deal="${t.deal_id}">${esc(t.deal_title)}</a> · ${esc(t.assigned_name)}</p><small>${date(t.due_at)} ${t.overdue ? " · Overdue" : ""} ${t.is_primary ? " · Primary next action" : ""}</small></div>`).join("") || "<p>No open tasks in this view.</p>"}</section><div class="sales-toolbar">${pager(r.page, r.total, r.page_size)}</div>`;
+  }
+  const shiftDay = (day, amount) => {
+    const value = new Date(day + "T12:00:00Z");
+    value.setUTCDate(value.getUTCDate() + amount);
+    return value.toISOString().slice(0,10);
+  };
+  const today = () => new Intl.DateTimeFormat("en-CA", {timeZone:state.boot.settings.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const weekStart = (day) => shiftDay(day,-((new Date(day+"T12:00:00Z").getUTCDay()+6)%7));
+  const dayLabel = (day) => new Intl.DateTimeFormat("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"}).format(new Date(day+"T12:00:00Z"));
+  async function calendarView() {
+    if(!state.calendarStart) state.calendarStart=weekStart(today());
+    const start=state.calendarStart,end=shiftDay(start,7);
+    const r=await api("calendar?"+new URLSearchParams({start,end,assigned_user_id:state.calendarUser,page:state.calendarPage}));
+    const grouped={};
+    for(const task of r.tasks) {
+      const day=inputDate(task.due_at).slice(0,10);
+      (grouped[day] ||= []).push(task);
+    }
+    return `<div class="sales-toolbar"><div class="sales-actions">${btn("calendar-prev","← Previous week")}${btn("calendar-today","This week")}${btn("calendar-next","Next week →")}</div><label>Salesperson <select id="sales-calendar-user">${options([["","All salespeople"],...state.boot.users.map(u=>[u.id,u.name])],state.calendarUser)}</select></label></div><div class="sales-between"><h2>${dayLabel(start)} – ${dayLabel(shiftDay(end,-1))}</h2><span>${r.total} scheduled · ${esc(r.timezone)}</span></div><div class="sales-calendar">${Array.from({length:7},(_,i)=>{
+      const day=shiftDay(start,i);
+      return `<section class="sales-calendar-day ${day===today() ? "is-today" : ""}"><h3>${dayLabel(day)}</h3>${(grouped[day] || []).map(t=>`<article class="sales-calendar-event"><strong>${new Intl.DateTimeFormat("en-US",{timeZone:r.timezone,hour:"numeric",minute:"2-digit"}).format(new Date(t.due_at))}</strong><p>${esc(t.title)}</p><a href="/sales/leads/${t.deal_id}" data-deal="${t.deal_id}">${esc(t.deal_title)}</a><small>${esc(t.assigned_name)} · ${esc(t.kind === "call" ? "Call" : t.kind === "meeting" ? "Meeting" : t.kind === "followup" ? "Follow-up" : "Research")}</small>${t.overdue ? badge("Overdue","danger") : ""}</article>`).join("") || '<p class="sales-subtle">No scheduled tasks</p>'}</section>`;
+    }).join("")}</div>${r.total>r.page_size ? `<div class="sales-pages">${btn("calendar-page","Previous entries",`data-page="${r.page-1}" ${r.page<=1 ? "disabled" : ""}`)}<span>Entries ${(r.page-1)*r.page_size+1}–${Math.min(r.page*r.page_size,r.total)} of ${r.total}</span>${btn("calendar-page","More entries",`data-page="${r.page+1}" ${r.page*r.page_size>=r.total ? "disabled" : ""}`)}</div>` : ""}<p class="sales-subtle">Open a lead to schedule, complete or reschedule a task. Calls and meetings use the Sales timezone shown above.</p>`;
+  }
+  function callerReports(r,legacy) {
+    const metric=(label,value)=>`<div class="sales-stat"><span>${esc(label)}</span><strong>${value}</strong></div>`;
+    return `<p class="sales-subtle">Leads added during the selected period · internal tests excluded</p><div class="sales-stats">${metric("Opportunities",r.opportunities)}${statusOptions().map(([key,label])=>metric(label,r.statuses[key] || 0)).join("")}${r.statuses.won ? metric("Won / signed (existing)",r.statuses.won) : ""}</div><section class="sales-panel"><h2>Sales activity during this period</h2><p class="sales-subtle">Notes and recorded conversations in this period, including activity on older leads.</p><div class="sales-stats">${metric("Internal notes",r.activity_counts.note || 0)}${metric("Calls",r.activity_counts.call || 0)}${metric("Emails",r.activity_counts.email || 0)}${metric("Meetings",r.activity_counts.meeting || 0)}</div></section><details class="sales-panel"><summary>Additional reporting</summary>${reports(legacy)}</details>`;
   }
   function reports(r) {
     const metric = (label, value, sub = "") =>
@@ -438,43 +431,10 @@
     );
   }
   function propertyFields(p = {}) {
-    return (
-      field("name", "Property name", "text", p.name, {
-        required: true,
-        wide: true,
-      }) +
-      field("address", "Street address", "text", p.address, { wide: true }) +
-      field("market", "Market", "text", p.market, {
-        hint: state.boot.markets.join(" · "),
-        wide: true,
-      }) +
-      field("property_type", "Property type", "text", p.property_type) +
-      field("bedrooms", "Bedrooms", "number", p.bedrooms, {
-        min: 0,
-        max: 100,
-        step: 1,
-      }) +
-      field("bathrooms", "Bathrooms", "number", p.bathrooms, {
-        min: 0,
-        max: 100,
-        step: 0.5,
-      }) +
-      field("rental_status", "Rental status", "select", p.rental_status, {
-        items: [
-          ["", "Unknown"],
-          ["self_managed", "Self managed"],
-          ["professionally_managed", "Professionally managed"],
-          ["not_rented", "Not rented"],
-        ],
-      }) +
-      field(
-        "amenities",
-        "Amenities (one per line)",
-        "textarea",
-        (p.amenities || []).join("\n"),
-        { wide: true },
-      )
-    );
+    return field("address","Property address","text",p.address,{wide:true}) +
+      field("bedrooms","Bedrooms","number",p.bedrooms,{min:0,max:100,step:1}) +
+      field("bathrooms","Bathrooms","number",p.bathrooms,{min:0,max:100,step:0.5}) +
+      field("amenities","Special features / amenities (one per line)","textarea",(p.amenities || []).join("\n"),{wide:true});
   }
   const lines = (value) =>
     String(value || "")
@@ -490,16 +450,8 @@
     };
   }
   function propertyData(fd) {
-    return {
-      name: fd.get("name"),
-      address: fd.get("address"),
-      market: fd.get("market"),
-      property_type: fd.get("property_type"),
-      bedrooms: fd.get("bedrooms") === "" ? null : Number(fd.get("bedrooms")),
-      bathrooms: fd.get("bathrooms"),
-      rental_status: fd.get("rental_status") || null,
-      amenities: lines(fd.get("amenities")),
-    };
+    return {address:fd.get("address"), bedrooms:fd.get("bedrooms") === "" ? null : Number(fd.get("bedrooms")),
+      bathrooms:fd.get("bathrooms"), amenities:lines(fd.get("amenities"))};
   }
   const dealMutation = (path, data, method = "POST") =>
     mutation(
@@ -538,7 +490,7 @@
       return;
     }
     if (action === "clear-filters") {
-      state.filters = { queue: "all" };
+      state.filters = { queue: "all", sort: "created" };
       state.page = 1;
       await render();
       return;
@@ -565,8 +517,9 @@
             '{"queue":"all"}',
         );
       } catch {
-        state.filters = { queue: "all" };
+        state.filters = { queue: "all", sort: "created" };
       }
+      state.filters = Object.fromEntries(Object.entries(state.filters).filter(([k])=>["search","assigned_user_id","lead_status","created_from","created_to","sort"].includes(k)));
       state.page = 1;
       await render();
       return;
@@ -576,140 +529,64 @@
       return;
     }
     if (action === "create") {
-      modal(
-        "New opportunity",
-        field("title", "Opportunity title", "text", "", {
-          required: true,
-          wide: true,
-        }) +
-          field("owner_name", "Owner / household / company", "text", "", {
-            wide: true,
-          }) +
-          field(
-            "assigned_user_id",
-            "Salesperson",
-            "select",
-            state.boot.current_user_id,
-            { items: personOptions() },
-          ) +
-          field("source_id", "Original source", "select", "", {
-            items: [["", "Manual entry"], ...sources()],
-          }) +
-          field("source_reference", "Source evidence link (optional)", "url", "", {
-            wide: true,
-            hint: "Leave blank if you have no link. Otherwise, enter an HTTPS URL.",
-          }) +
-          field("summary", "Relationship context", "textarea", "", {
-            wide: true,
-          }) +
-          section("Initial contact (optional)") +
-          field("contact_name", "Contact name") +
-          field("email", "Email", "email") +
-          field("phone", "Phone with country code") +
-          section("Initial property (optional)") +
-          field("property_name", "Property name") +
-          field("market", "Market", "select", "", {
-            items: [["", "To confirm"], ...state.boot.markets],
-          }) +
-          field("address", "Address", "text", "", { wide: true }),
-        (fd) =>
-          mutation("leads", {
-            title: fd.get("title"),
-            account: fd.get("owner_name")
-              ? { name: fd.get("owner_name") }
-              : null,
-            assigned_user_id: fd.get("assigned_user_id")
-              ? Number(fd.get("assigned_user_id"))
-              : null,
-            ...(fd.get("source_id")
-              ? { source_id: Number(fd.get("source_id")) }
-              : {}),
-            source_reference: fd.get("source_reference"),
-            summary: fd.get("summary"),
-            contacts:
-              fd.get("contact_name") || fd.get("email") || fd.get("phone")
-                ? [
-                    {
-                      name: fd.get("contact_name"),
-                      email: fd.get("email"),
-                      phone: fd.get("phone"),
-                    },
-                  ]
-                : [],
-            properties:
-              fd.get("property_name") || fd.get("address")
-                ? [
-                    {
-                      name: fd.get("property_name"),
-                      address: fd.get("address"),
-                      market: fd.get("market"),
-                    },
-                  ]
-                : [],
-          }),
-        "Create opportunity",
-      );
+      modal("New lead",
+        field("owner_name","Owner's name","text","",{required:true,wide:true,hint:"A first name is enough. All other lead details are optional."}) +
+        field("phone","Phone number","text") + field("email","Email address","email") +
+        field("address","Property address","text","",{wide:true}) +
+        field("assigned_user_id","Salesperson","select","",{items:personOptions()}) +
+        field("lead_status","Lead status","select","new",{items:statusOptions()}) +
+        field("source_id","Lead source","select","",{items:[["","Manual entry"],...state.boot.sources.filter(x=>x.active && x.name.toLowerCase()!=="manual entry").map(x=>[x.id,x.name])]}) +
+        field("source_reference","Source evidence link (optional)","url","",{hint:"Leave blank if you have no link. Otherwise, enter an HTTPS URL."}) +
+        field("internal_notes","Internal notes","textarea","",{wide:true}),
+        fd=>mutation("leads",{owner_name:fd.get("owner_name"),phone:fd.get("phone"),email:fd.get("email"),address:fd.get("address"),assigned_user_id:fd.get("assigned_user_id") ? Number(fd.get("assigned_user_id")) : null,lead_status:fd.get("lead_status"),source_id:fd.get("source_id") ? Number(fd.get("source_id")) : null,source_reference:fd.get("source_reference"),internal_notes:fd.get("internal_notes")}),"Create lead");
       return;
     }
-    if (action === "edit") {
-      modal(
-        "Edit opportunity",
-        field("title", "Opportunity title", "text", d.title, {
-          required: true,
-          wide: true,
-        }) +
-          field(
-            "assigned_user_id",
-            "Salesperson",
-            "select",
-            d.assigned_user_id,
-            { items: personOptions() },
-          ) +
-          field("priority", "Priority", "select", d.priority, {
-            items: ["low", "normal", "high"],
-          }) +
-          field(
-            "expected_close_date",
-            "Expected close",
-            "date",
-            d.expected_close_date,
-          ) +
-          field(
-            "acquisition_cost",
-            "Acquisition cost · USD",
-            "number",
-            d.acquisition_cost,
-            { min: 0, step: 0.01 },
-          ) +
-          field("summary", "Relationship context", "textarea", d.summary, {
-            wide: true,
-          }) +
-          field(
-            "discovery_notes",
-            "Discovery notes",
-            "textarea",
-            d.discovery_notes,
-            { wide: true },
-          ),
-        (fd) =>
-          dealMutation(
-            "",
-            {
-              title: fd.get("title"),
-              assigned_user_id: fd.get("assigned_user_id")
-                ? Number(fd.get("assigned_user_id"))
-                : null,
-              priority: fd.get("priority"),
-              expected_close_date: fd.get("expected_close_date"),
-              acquisition_cost: fd.get("acquisition_cost"),
-              summary: fd.get("summary"),
-              discovery_notes: fd.get("discovery_notes"),
-            },
-            "PATCH",
-          ),
-      );
+    if (action === "edit-owner") {
+      const c=d.contacts[0];
+      modal("Edit owner / contact",field("owner_name","Owner's name","text",d.owner_name,{required:true,wide:true}) +
+        field("phone","Phone number","text",c?.phone) + field("email","Email address","email",c?.email) +
+        field("assigned_user_id","Salesperson","select",d.assigned_user_id,{items:personOptions()}),
+        fd=>dealMutation("owner",{owner_name:fd.get("owner_name"),phone:fd.get("phone"),email:fd.get("email"),assigned_user_id:fd.get("assigned_user_id") ? Number(fd.get("assigned_user_id")) : null,contact_id:c?.id,contact_version:c?.version}));
       return;
     }
+    if (action === "status") {
+      modal("Update status",field("lead_status","Lead status","select",d.lead_status,{items:statusOptions(),wide:true}) +
+        (d.tasks.some(t=>t.status === "open") ? '<p class="sales-subtle">Closed/Lost cancels this lead’s open tasks and appointments. Their history stays saved.</p>' : ""),
+        fd=>dealMutation("status",{lead_status:fd.get("lead_status")}),"Update status");
+      return;
+    }
+    if (action === "note") {
+      modal("Add internal note",field("body","Internal notes","textarea","",{required:true,wide:true,hint:"Saved as a separate entry with your name, date and time."}),
+        fd=>dealMutation("activities",{kind:"note",direction:"internal",body:fd.get("body")}),"Save note");
+      return;
+    }
+    if (action === "more-notes") {
+      const r=await api(`leads/${d.id}/notes?before=${el.dataset.before}`);
+      $("#sales-notes").insertAdjacentHTML("beforeend",r.notes.map(activityHTML).join(""));
+      if(r.next_before) el.dataset.before=r.next_before; else el.remove();
+      return;
+    }
+    if (action === "next-lead") {
+      const index=state.leadIds.indexOf(d.id);
+      const queued=index>=0 ? state.leadIds.slice(index+1).find(id=>!state.visitedIds.has(id)) : null;
+      if(queued) { await openDeal(queued); return; }
+      // Re-read the current page: closing a lead can pull the next page's
+      // first row into this page. Skipping straight ahead would lose that lead.
+      let page=index<0 ? 1 : state.page;
+      while(true) {
+        const r=await api("leads?"+query({page}));
+        const next=r.deals.find(x=>!state.visitedIds.has(x.id));
+        if(next) {state.page=page;state.leadIds=r.deals.map(x=>x.id);await openDeal(next.id);return;}
+        if(page*r.page_size>=r.total) break;
+        page+=1;
+      }
+      note("No more leads in this view. Return to All leads to choose another view."); return;
+    }
+    if (["calendar-prev","calendar-next","calendar-today"].includes(action)) {
+      state.calendarStart=action === "calendar-today" ? weekStart(today()) : shiftDay(state.calendarStart,action === "calendar-next" ? 7 : -7);
+      state.calendarPage=1; await render(); return;
+    }
+    if(action === "calendar-page") {state.calendarPage=Number(el.dataset.page); await render(); return;}
     if (action === "next-action") {
       modal("Primary next action", actionFields(d.primary_task), (fd) =>
         dealMutation("", { next_action: actionData(fd) }, "PATCH"),
@@ -731,13 +608,14 @@
         field("kind", "Kind", "select", "followup", {
           items: [
             ["followup", "Follow-up"],
+            ["call", "Scheduled call"],
             ["meeting", "Appointment / meeting"],
             ["research", "Research"],
           ],
         }) + actionFields(),
         (fd) => {
           const a = actionData(fd);
-          return dealMutation("tasks", {
+          return dealMutation("caller-tasks", {
             action: "create",
             kind: fd.get("kind"),
             title: a.title,
@@ -769,7 +647,7 @@
               ],
             }),
           (fd) =>
-            dealMutation("tasks", {
+            dealMutation("caller-tasks", {
               task_id: t.id,
               action: "reschedule",
               due_local: fd.get("due_local"),
@@ -779,7 +657,7 @@
             }),
         );
       } else {
-        const replace = t.is_primary && d.outcome === "open" && d.stage > 0;
+        const replace = false;
         modal(
           action === "complete-task" ? "Complete task" : "Cancel task",
           field("outcome", "Outcome / reason", "textarea", "", {
@@ -790,7 +668,7 @@
               ? section("Replace the primary next action") + actionFields()
               : ""),
           (fd) =>
-            dealMutation("tasks", {
+            dealMutation("caller-tasks", {
               task_id: t.id,
               action: action === "complete-task" ? "complete" : "cancel",
               outcome: fd.get("outcome"),
@@ -1558,11 +1436,10 @@
     if (action === "import") {
       importData = null;
       modal(
-        "Import owner opportunities",
-        `<p class="sales-subtle">Up to 200 rows. Columns: title, owner_name, contact_name, email, phone, property_name, address, market, source_reference. One opportunity per row; link additional properties afterward.</p><label class="sales-field wide">CSV file<input type="file" id="sales-csv" accept=".csv,text/csv" required></label>` +
-          field("source_id", "Original acquisition source", "select", "", {
-            required: true,
-            items: [["", "Choose source"], ...sources()],
+        "Import leads",
+        `<p class="sales-subtle">Up to 200 leads. Only owner_name is required; leave unknown values blank. <a href="/sales/api/import/template.csv" download>Download CSV template</a> · <a href="/sales/import-guide" target="_blank" rel="noopener">Field guide</a></p><label class="sales-field wide">CSV file<input type="file" id="sales-csv" accept=".csv,text/csv" required></label>` +
+          field("source_id", "Fallback lead source (optional)", "select", "", {
+            items: [["", "Manual entry"], ...state.boot.sources.filter(x=>x.active && x.name.toLowerCase()!=="manual entry").map(x=>[x.id,x.name])],
           }) +
           `<div class="sales-field wide">${btn("preview-import", "Preview file")}<div id="sales-import-preview" class="sales-import-preview"></div><label><input type="checkbox" name="duplicates_reviewed" required> I reviewed the rows and possible duplicates.</label></div>`,
         async (fd) => {
@@ -1570,7 +1447,7 @@
           const current = await $("#sales-csv").files[0]?.text();
           if (
             current !== importData.csv ||
-            Number(fd.get("source_id")) !== importData.source_id
+            (fd.get("source_id") ? Number(fd.get("source_id")) : null) !== importData.source_id
           )
             throw Error("The file or source changed. Preview it again.");
           return mutation("import/commit", {
@@ -1588,7 +1465,7 @@
       if (file.size > 500000) throw Error("CSV must be under 500 KB.");
       const values = {
         csv: await file.text(),
-        source_id: Number($("#sales-form").elements.source_id.value),
+        source_id: $("#sales-form").elements.source_id.value ? Number($("#sales-form").elements.source_id.value) : null,
       };
       const r = await api("import/preview", {
         method: "POST",
@@ -1711,6 +1588,7 @@
     }
   });
   root.addEventListener("change", (event) => {
+    if(event.target.id === "sales-calendar-user") {state.calendarUser=event.target.value; state.calendarPage=1; render(); return;}
     if (event.target.matches("[data-filter]")) {
       const k = event.target.dataset.filter;
       if (event.target.value) state.filters[k] = event.target.value;

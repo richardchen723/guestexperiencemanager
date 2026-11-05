@@ -46,12 +46,12 @@ class RelationshipMixin:
             amenities = data.get("amenities", [])
             if not isinstance(amenities, list) or len(amenities) > 50:
                 raise v.SalesError("Amenities must be a list of at most 50 descriptions.")
-            prop = Property(name=v.string(data.get("name"), "Property name", 240, True),
+            prop = Property(name=v.string(data.get("name"), "Property name", 240) or "",
                             address=address, address_key=v.normalized(address) or None,
                             market=v.string(data.get("market"), "Market", 160),
                             property_type=v.string(data.get("property_type"), "Property type", 100),
                             bedrooms=v.integer(data.get("bedrooms"), "Bedrooms", 0, 100, True),
-                            bathrooms=v.money(data.get("bathrooms"), "Bathrooms", maximum=100),
+                            bathrooms=v.bathrooms(data.get("bathrooms")),
                             amenities=[v.string(a, "Amenity", 160, True) for a in amenities],
                             rental_status=v.choice(data["rental_status"], ("self_managed", "professionally_managed", "not_rented", "unknown"), "rental status") if data.get("rental_status") else None)
             self.db.add(prop)
@@ -95,7 +95,7 @@ class RelationshipMixin:
             value = data[key]
             if key == "email": value = v.email(value)
             elif key == "bedrooms": value = v.integer(value, "Bedrooms", 0, 100, True)
-            elif key == "bathrooms": value = v.money(value, "Bathrooms", maximum=100)
+            elif key == "bathrooms": value = v.bathrooms(value)
             elif key == "amenities":
                 if not isinstance(value, list) or len(value) > 50: raise v.SalesError("Provide at most 50 amenities.")
                 value = [v.string(a, "Amenity", 160, True) for a in value]

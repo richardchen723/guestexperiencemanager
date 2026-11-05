@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 STAGES = ("New Lead", "Research & Qualification", "Outreach", "Interested / Discovery",
           "Property Assessment", "Proposal & Negotiation", "Agreement Signed", "Onboarding")
 OUTCOMES = ("open", "nurture", "lost", "disqualified", "won")
+LEAD_STATUSES = {"new": "New", "contacted": "Contacted", "qualified": "Qualified", "closed_lost": "Closed/Lost"}
 CHANNELS = ("email", "phone", "sms", "whatsapp")
 MARKETS = ("Port Angeles / Olympic Peninsula", "Hood Canal / Belfair", "Whidbey Island")
 
@@ -137,6 +138,13 @@ def email(value):
     if value and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
         raise SalesError("Enter a valid email address.")
     return value
+
+
+def bathrooms(value):
+    result = money(value, "Bathrooms", maximum=100)
+    if result is not None and result % Decimal('0.5'):
+        raise SalesError('Bathrooms must be from 0 to 100 in half-bath increments.')
+    return result
 
 
 def normalized(value):
