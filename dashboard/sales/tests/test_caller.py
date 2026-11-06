@@ -11,6 +11,22 @@ from .conftest import run, lead, sent, sign, NOW
 from .test_api import app, client, post
 
 
+def test_caller_export_matches_list_columns_and_current_status(service):
+    service.capture_lead({'owner_name': '=Example owner', 'phone': '+12025550123',
+                         'email': 'owner@example.invalid', 'address': '10 Example Road',
+                         'lead_status': 'qualified'})
+    service.capture_lead({'owner_name': 'Outside status filter'})
+    rows = list(csv.DictReader(io.StringIO(imports.export_csv(service, {'layout': 'caller', 'lead_status': 'qualified'}))))
+    assert len(rows) == 1
+    assert list(rows[0]) == ['owner_name','phone','email','property_address','salesperson','lead_status']
+    assert rows[0]['owner_name'] == "'=Example owner"
+    assert rows[0]['phone'] == "'+12025550123"
+    assert rows[0]['email'] == 'owner@example.invalid'
+    assert rows[0]['property_address'] == '10 Example Road'
+    assert rows[0]['lead_status'] == 'Qualified'
+    assert 'stage_label' in next(csv.reader(io.StringIO(imports.export_csv(service, {}))))
+
+
 def test_name_only_capture_notes_and_status_reopen(app, factory):
     c = client(app, 'sales')
     created = post(c, 'leads', {'owner_name': 'Jamie', 'source_reference': ''})

@@ -252,7 +252,8 @@ def import_commit(service,data):
 @sales_bp.get('/api/export.csv')
 @endpoint(mutation=True,replay=False)
 def export(service):
-    return Response(imports.export_csv(service,request.args),mimetype='text/csv',headers={'Content-Disposition':'attachment; filename="sales-opportunities.csv"'})
+    filename = 'sales-leads.csv' if request.args.get('layout') == 'caller' else 'sales-opportunities.csv'
+    return Response(imports.export_csv(service,request.args),mimetype='text/csv',headers={'Content-Disposition':f'attachment; filename="{filename}"'})
 
 
 def register_sales_routes(app): app.register_blueprint(sales_bp)

@@ -169,9 +169,19 @@ def export_csv(service, filters):
     rows = service.db.scalars(service.filtered(filters).order_by(Deal.id).limit(10001)).all()
     if len(rows)>10000: raise v.SalesError('Narrow the filters to export at most 10,000 opportunities.')
     output=io.StringIO(newline=''); writer=csv.writer(output)
-    keys=('code','title','account_name','stage_label','outcome','assigned_name','source_name','property_count','annual_management_revenue','created_at')
+    caller = filters.get('layout') == 'caller'
+    keys = ('owner_name','phone','email','property_address','salesperson','lead_status') if caller else (
+        'code','title','account_name','stage_label','outcome','assigned_name','source_name',
+        'property_count','annual_management_revenue','created_at')
     writer.writerow(keys)
     for values in service.summaries(rows):
+        if caller:
+            def contacts(key):
+                return ' | '.join(dict.fromkeys(c[key] for c in values['contact_summary'] if c.get(key)))
+            values = {'owner_name': values['owner_name'], 'phone': contacts('phone'),
+                      'email': contacts('email'),
+                      'property_address': ' | '.join(p['address'] for p in values['properties'] if p.get('address')),
+                      'salesperson': values['assigned_name'], 'lead_status': values['lead_status_label']}
         # Neutralize spreadsheet formulas, including leading whitespace/control chars.
         writer.writerow([safe_cell(values.get(key)) for key in keys])
     service.log(None,'export',f'Exported {len(rows)} Sales opportunities',{'filters':dict(filters)})
