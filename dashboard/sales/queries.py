@@ -160,6 +160,20 @@ class QueryMixin:
         elif queue != "all": raise v.SalesError("Unknown attention queue.")
         return statement
 
+    def order_leads(self, statement, filters):
+        sort = filters.get("sort", "updated")
+        options = {"updated": Deal.updated_at, "created": Deal.created_at, "title": Deal.title,
+                   "stage": Deal.stage, "assigned": Deal.assigned_user_id}
+        if sort == "owner":
+            contact_name = (select(Contact.name).join(DealContact, DealContact.contact_id == Contact.id)
+                            .where(DealContact.deal_id == Deal.id).order_by(Contact.id).limit(1).scalar_subquery())
+            account_name = select(Account.name).where(Account.id == Deal.account_id).scalar_subquery()
+            options["owner"] = func.lower(func.coalesce(contact_name, account_name, Deal.title))
+        if sort not in options: raise v.SalesError("Unknown sort column.")
+        direction = v.choice(filters.get("direction", "asc" if sort == "owner" else "desc"), ("asc", "desc"), "sort direction")
+        order = options[sort].asc().nulls_last() if direction == "asc" else options[sort].desc().nulls_last()
+        return statement.order_by(order, Deal.id)
+
     def listing(self, filters):
         try: page, size = int(filters.get("page", 1)), int(filters.get("page_size", 30))
         except (ValueError, TypeError): raise v.SalesError("Page and page_size must be integers.") from None
@@ -167,13 +181,7 @@ class QueryMixin:
         v.integer(size, "Page size", 1, 100)
         statement = self.filtered(filters)
         total = self.db.scalar(select(func.count()).select_from(statement.subquery()))
-        sort = filters.get("sort", "updated")
-        options = {"updated": Deal.updated_at, "created": Deal.created_at, "title": Deal.title,
-                   "stage": Deal.stage, "assigned": Deal.assigned_user_id}
-        if sort not in options: raise v.SalesError("Unknown sort column.")
-        direction = v.choice(filters.get("direction", "desc"), ("asc", "desc"), "sort direction")
-        order = options[sort].asc().nulls_last() if direction == "asc" else options[sort].desc().nulls_last()
-        rows = self.db.scalars(statement.order_by(order, Deal.id).limit(size).offset((page-1)*size))
+        rows = self.db.scalars(self.order_leads(statement, filters).limit(size).offset((page-1)*size))
         return {"deals": self.summaries(rows), "total": total, "page": page, "page_size": size}
 
     def tasks_listing(self, filters):

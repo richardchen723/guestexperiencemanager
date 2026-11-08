@@ -196,3 +196,29 @@ def test_csv_source_can_be_omitted_from_api(app, factory):
     result = post(c, 'import/commit', {**data, 'preview_fingerprint': p['fingerprint'],
                   'preview_token': p['preview_token'], 'duplicates_reviewed': True})
     assert result.status_code == 200, result.json
+
+
+def test_preview_flags_matches_within_file_before_any_leads_exist(service):
+    content = ('owner_name,email,phone,property_address\n'
+               'Owner A,a@example.invalid,+1 202 555 0149,12 Example Lane\n'
+               'Owner B,A@example.invalid,,\n'
+               'Owner C,,12025550149,\n'
+               'Owner D,,,12 example lane\n'
+               'Independent owner,,,\n')
+    before = service.db.scalar(select(func.count()).select_from(Deal))
+    result = imports.preview(service, {'csv': content})
+    assert result['valid']
+    assert [row['matching_file_rows'] for row in result['rows']] == [[3, 4, 5], [2], [2], [2], []]
+    assert service.db.scalar(select(func.count()).select_from(Deal)) == before
+
+
+def test_owner_sort_and_export_follow_displayed_contact_across_pages(service):
+    service.create({'title': 'A legacy title', 'account': {'name': 'Historical account'},
+                    'contacts': [{'name': 'zoe'}]})
+    service.capture_lead({'owner_name': 'Alex'})
+    service.capture_lead({'owner_name': 'Bea'})
+    filters = {'sort': 'owner', 'page_size': 1}
+    names = [service.listing({**filters, 'page': page})['deals'][0]['owner_name'] for page in (1, 2, 3)]
+    assert names == ['Alex', 'Bea', 'zoe']
+    exported = csv.DictReader(io.StringIO(imports.export_csv(service, {**filters, 'layout': 'caller'})))
+    assert [row['owner_name'] for row in exported] == names

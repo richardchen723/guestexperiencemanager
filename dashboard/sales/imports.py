@@ -1,4 +1,5 @@
 """Bounded CSV preview/commit and replay-safe agent intake. No network calls."""
+from collections import defaultdict
 import csv
 import io
 import json
@@ -82,16 +83,32 @@ def preview(service, data):
     v.fields(data, {'csv','source_id'})
     source_id = v.integer(data.get('source_id'), 'Source', optional=True)
     rows = []
+    file_matches = defaultdict(list)
     for number, values in parse_csv(data.get('csv')):
         nested = service.db.begin_nested()
         try:
             result = create_row(service, values, source_id)
             matches = service.deal_duplicates(result['id'])
+            keys = {('owner', v.normalized(result['account_name']))}
+            for contact in result['contacts']:
+                keys.add(('email', (contact['email'] or '').casefold()))
+                keys.add(('phone', v.phone_key(contact['phone'])))
+            keys.update(('address', v.normalized(prop['address'])) for prop in result['properties'])
+            for key in keys:
+                if key[1]:
+                    file_matches[key].append(number)
             rows.append({'row':number, 'title':result['title'], 'valid':True, 'possible_duplicates':matches})
         except v.SalesError as exc:
             rows.append({'row':number, 'title':values.get('title') or values.get('_caller_csv', {}).get('owner_name'), 'valid':False, 'error':str(exc)})
         finally:
             nested.rollback()
+    related = defaultdict(set)
+    for group in file_matches.values():
+        if len(group) > 1:
+            for number in group:
+                related[number].update(group)
+    for row in rows:
+        row['matching_file_rows'] = sorted(related[row['row']] - {row['row']})
     return {'rows':rows,'valid':all(row['valid'] for row in rows),'count':len(rows),
             'fingerprint':v.fingerprint({'csv':data.get('csv'),'source_id':data.get('source_id')}),'warning':'Each row creates an opportunity. Duplicate suggestions require human review; no automatic merging.'}
 
@@ -166,10 +183,12 @@ def commit_csv(service, data):
 
 def export_csv(service, filters):
     if not service.can_export: raise v.SalesError('Sales export access is required.',403)
-    rows = service.db.scalars(service.filtered(filters).order_by(Deal.id).limit(10001)).all()
+    statement = service.filtered(filters)
+    caller = filters.get('layout') == 'caller'
+    ordered = service.order_leads(statement, filters) if caller else statement.order_by(Deal.id)
+    rows = service.db.scalars(ordered.limit(10001)).all()
     if len(rows)>10000: raise v.SalesError('Narrow the filters to export at most 10,000 opportunities.')
     output=io.StringIO(newline=''); writer=csv.writer(output)
-    caller = filters.get('layout') == 'caller'
     keys = ('owner_name','phone','email','property_address','salesperson','lead_status') if caller else (
         'code','title','account_name','stage_label','outcome','assigned_name','source_name',
         'property_count','annual_management_revenue','created_at')

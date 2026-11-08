@@ -34,7 +34,7 @@
     deal: null,
     filters: { sort: "created" },
     reportFilters: {},
-    reportPeriod: "month",
+    reportPeriod: null,
     noteDrafts: {},
     leadIds: [],
     visitedIds: new Set(),
@@ -47,6 +47,7 @@
   };
   let formSave = null,
     formCommand = null,
+    formDeal = null,
     returnFocus = null,
     importData = null,
     formDirty = false,
@@ -203,7 +204,7 @@
       ...(fd.get("fold") !== "" ? { fold: Number(fd.get("fold")) } : {}),
     };
   }
-  const formSnapshot = () => JSON.stringify([...new FormData($("#sales-form"))].map(([key,value])=>[key,typeof value === "string" ? value : `${value.name}:${value.size}:${value.lastModified}`]));
+  const formSnapshot = () => JSON.stringify([...new FormData($("#sales-form"))].map(([key,value])=>[key,typeof value === "string" ? value : (value.name ? `${value.name}:${value.size}:${value.lastModified}` : "")]));
   function modal(title, html, save, label = "Save changes") {
     returnFocus = document.activeElement;
     formDirty = false; formSaving = false;
@@ -217,6 +218,7 @@
     $("#sales-cancel").textContent=label === "Cancel task" ? "Keep task" : "Cancel";
     $("#sales-save").classList.toggle("danger",label === "Cancel task");
     formInitial=formSnapshot();
+    formDeal = state.deal;
     formSave = save;
     formCommand = crypto.randomUUID();
     $("#sales-dialog").showModal();
@@ -225,7 +227,7 @@
   function closeModal() {
     if (formSaving) return;
     $("#sales-dialog").close();
-    formCommand = null; formSave = null; formDirty = false; importPreview=null;
+    formDeal = null; formCommand = null; formSave = null; formDirty = false; importPreview=null;
     returnFocus?.focus();
   }
   function requestCloseModal() {
@@ -249,7 +251,7 @@
       const result = await formSave(new FormData(event.target));
       if (result === false) return;
       formSaving = false;
-  let importPreview = null;closeModal();
+      closeModal();
       if (result?.id) await openDeal(result.id, state.deal?.id !== result.id);
       else { await refreshBootstrap(); await render(); }
       note(result?.message || (result?.count !== undefined ? `${result.count} leads imported.` : "Changes saved."));
@@ -299,7 +301,7 @@
     $("#sales-content").setAttribute("aria-busy", "true");
     try {
       const dates=state.view === "reports" ? state.reportFilters : state.filters;
-      if (dates.created_from && dates.created_to && dates.created_from > dates.created_to) throw Error("The end date must be on or after the start date.");
+      if (["leads", "reports"].includes(state.view) && dates.created_from && dates.created_to && dates.created_from > dates.created_to) throw Error("The end date must be on or after the start date.");
       let html;
       if (state.view === "leads") {
         const result = await api("leads?" + query({ page: state.page }));
@@ -342,7 +344,7 @@
     return `<article class="sales-card"><h3><a href="/sales/leads/${d.id}" data-deal="${d.id}">${esc(d.owner_name)}</a></h3>${pair("Phone number",d.contact_summary.map(c=>c.phone).filter(Boolean).join(" · "))}${pair("Email address",d.contact_summary.map(c=>c.email).filter(Boolean).join(" · "))}${pair("Property address",d.properties.map(p=>p.address).filter(Boolean).join(" · "))}${pair("Salesperson",d.assigned_name)}<dl class="sales-pair"><dt>Lead status</dt><dd>${statusBadge(d)}</dd></dl></article>`;
   }
   function leadList(r) {
-    return `<div class="sales-toolbar"><span>${r.total} ${r.total === 1 ? "lead" : "leads"}</span><select aria-label="Sort leads" data-filter="sort">${options([["created","Newest added"],["updated","Recently updated"],["title","Owner name"]], state.filters.sort || "created")}</select></div>${r.total ? `<div class="sales-table-wrap leads-table"><table><thead><tr><th>Owner's name</th><th>Phone number</th><th>Email address</th><th>Property address</th><th>Salesperson</th><th>Lead status</th></tr></thead><tbody>${r.deals.map(d=>`<tr><td><a href="/sales/leads/${d.id}" data-deal="${d.id}"><strong>${esc(d.owner_name)}</strong></a></td><td>${contactValues(d,"phone")}</td><td>${contactValues(d,"email")}</td><td>${d.properties.map(p=>p.address).filter(Boolean).map(esc).join("<br>") || "—"}</td><td>${esc(d.assigned_name)}</td><td>${statusBadge(d)}</td></tr>`).join("")}</tbody></table></div><div class="sales-mobile-cards">${r.deals.map(leadCard).join("")}</div>` : `<div class="sales-empty"><p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? "No leads match these filters." : "No leads yet. Create a lead or import a CSV to get started."}</p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? btn("clear-filters","Clear filters") : ""}</div>`}${pager(r.page,r.total,r.page_size)}`;
+    return `<div class="sales-toolbar"><span>${r.total} ${r.total === 1 ? "lead" : "leads"}</span><select aria-label="Sort leads" data-filter="sort">${options([["created","Newest added"],["updated","Recently updated"],["owner","Owner name (A–Z)"]], state.filters.sort || "created")}</select></div>${r.total ? `<div class="sales-table-wrap leads-table"><table><thead><tr><th>Owner's name</th><th>Phone number</th><th>Email address</th><th>Property address</th><th>Salesperson</th><th>Lead status</th></tr></thead><tbody>${r.deals.map(d=>`<tr><td><a href="/sales/leads/${d.id}" data-deal="${d.id}"><strong>${esc(d.owner_name)}</strong></a></td><td>${contactValues(d,"phone")}</td><td>${contactValues(d,"email")}</td><td>${d.properties.map(p=>p.address).filter(Boolean).map(esc).join("<br>") || "—"}</td><td>${esc(d.assigned_name)}</td><td>${statusBadge(d)}</td></tr>`).join("")}</tbody></table></div><div class="sales-mobile-cards">${r.deals.map(leadCard).join("")}</div>` : `<div class="sales-empty"><p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? "No leads match these filters." : "No leads yet. Create a lead or import a CSV to get started."}</p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? btn("clear-filters","Clear filters") : ""}</div>`}${pager(r.page,r.total,r.page_size)}`;
   }
   function pipeline(r) {
     return `<div class="sales-toolbar"><span>8 stages · move an opportunity from its detail page after reviewing requirements</span><span>${Object.entries(
@@ -505,12 +507,10 @@
     return {address:fd.get("address"), bedrooms:fd.get("bedrooms") === "" ? null : Number(fd.get("bedrooms")),
       bathrooms:fd.get("bathrooms"), amenities:lines(fd.get("amenities"))};
   }
-  const dealMutation = (path, data, method = "POST") =>
-    mutation(
-      `leads/${state.deal.id}${path ? "/" + path : ""}`,
-      { version: state.deal.version, ...data },
-      method,
-    );
+  function dealMutation(path, data, method = "POST") {
+    const deal = formDeal || state.deal;
+    return mutation(`leads/${deal.id}${path ? "/" + path : ""}`, {version: deal.version, ...data}, method);
+  }
   async function saveLeadStatus(control) {
     const deal = state.deal, status = control.value, ticket = state.request;
     if (!deal || control.disabled || status === deal.lead_status) return;
@@ -603,6 +603,7 @@
       try { const filters=JSON.parse(saved); if (!filters || typeof filters !== "object" || Array.isArray(filters)) throw Error(); state.filters=filters; }
       catch {note("The saved view could not be loaded. Save a new view.",true);return;}
       state.filters=Object.fromEntries(Object.entries(state.filters).filter(([k])=>["search","assigned_user_id","lead_status","created_from","created_to","sort"].includes(k)));
+      if (state.filters.sort === "title") state.filters.sort = "owner";
       state.page=1; await render(); note("Saved view loaded."); return;
     }
     if (action === "export") {
@@ -637,7 +638,13 @@
       return;
     }
     if (action === "more-notes") {
-      const r=await api(`leads/${d.id}/notes?before=${el.dataset.before}`);
+      el.disabled = true;
+      let r;
+      try { r = await api(`leads/${d.id}/notes?before=${el.dataset.before}`); }
+      finally { el.disabled = false; }
+      if (state.deal !== d || !el.isConnected) return;
+      d.notes.push(...r.notes);
+      d.notes_before = r.next_before;
       $("#sales-notes").insertAdjacentHTML("beforeend",r.notes.map(activityHTML).join(""));
       if(r.next_before) el.dataset.before=r.next_before; else el.remove();
       return;
@@ -804,9 +811,11 @@
       return;
     }
     if (action === "more-activity") {
-      const r = await api(
-        `leads/${d.id}/activities?before=${el.dataset.before}`,
-      );
+      el.disabled = true;
+      let r;
+      try { r = await api(`leads/${d.id}/activities?before=${el.dataset.before}`); }
+      finally { el.disabled = false; }
+      if (state.deal !== d || !el.isConnected) return;
       $("#sales-timeline").insertAdjacentHTML(
         "beforeend",
         r.activities.map(activityHTML).join(""),
@@ -1512,7 +1521,7 @@
       importData = null;
       modal(
         "Import leads",
-        `<p class="sales-subtle wide">Up to 200 leads. Only owner_name is required; leave unknown values blank. <a href="/sales/api/import/template.csv" download>Download CSV template</a> · <a href="/sales/import-guide" target="_blank" rel="noopener">Field guide ↗</a></p><label class="sales-field wide">CSV file<input type="file" id="sales-csv" accept=".csv,text/csv" required></label>` +
+        `<p class="sales-subtle wide">Up to 200 leads. Only owner_name is required; leave unknown values blank. <a href="/sales/api/import/template.csv" download>Download CSV template</a> · <a href="/sales/import-guide" target="_blank" rel="noopener">Field guide ↗</a></p><label class="sales-field wide">CSV file<input type="file" name="csv_file" id="sales-csv" accept=".csv,text/csv" required></label>` +
           field("source_id", "Fallback lead source (optional)", "select", "", {
             items: [["", "Manual entry"], ...state.boot.sources.filter(x=>x.active && x.name.toLowerCase()!=="manual entry").map(x=>[x.id,x.name])],
           }) +
@@ -1554,7 +1563,7 @@
       if (importPreview !== previewId || !$("#sales-dialog").open) return;
       if ($("#sales-csv").files[0] !== file || ($("#sales-form").elements.source_id.value ? Number($("#sales-form").elements.source_id.value) : null) !== values.source_id) return;
       $("#sales-import-preview").innerHTML =
-        `<p>${r.rows.filter(row=>row.valid).length} of ${r.rows.length} rows ready to import. Each row creates a lead.</p><ol>${r.rows.map((row) => `<li><strong>${esc(row.title || "Unnamed lead")}</strong> ${row.valid ? badge("Ready","green") : badge("Needs correction","danger")}${row.valid ? "" : `<p>${esc(row.error)}</p>`}${row.possible_duplicates?.candidates.length ? ` · ${row.possible_duplicates.candidates.length} possible matches: ${row.possible_duplicates.candidates.map((c) => esc(c.name) + " #" + c.id).join(", ")}` : ""}</li>`).join("")}</ol>`;
+        `<p>${r.rows.filter(row=>row.valid).length} of ${r.rows.length} rows ready to import. Each row creates a lead.</p><ol>${r.rows.map((row) => `<li><strong>Row ${row.row} · ${esc(row.title || "Unnamed lead")}</strong> ${row.valid ? badge("Ready","green") : badge("Needs correction","danger")}${row.valid ? "" : `<p>${esc(row.error)}</p>`}${row.matching_file_rows?.length ? `<small>Possible duplicate of CSV ${row.matching_file_rows.length === 1 ? "row" : "rows"} ${row.matching_file_rows.join(", ")}.</small>` : ""}${row.possible_duplicates?.candidates.length ? ` · ${row.possible_duplicates.candidates.length} possible matches: ${row.possible_duplicates.candidates.map((c) => esc(c.name) + " #" + c.id).join(", ")}` : ""}</li>`).join("")}</ol>`;
       importData = r.valid
         ? {
             ...values,
@@ -1661,7 +1670,7 @@
       } else if (view) {
         clearTimeout(searchTimer);
         state.view = view.dataset.view;
-        if (state.view === "reports" && !Object.keys(state.reportFilters).length) setReportPeriod("month");
+        if (state.view === "reports" && state.reportPeriod === null) setReportPeriod("month");
         state.page = 1;
         history.pushState({view:state.view}, "", state.view === "leads" ? "/sales/" : `/sales/?view=${state.view}`);
         await render();
@@ -1741,8 +1750,8 @@
     if (match) openDeal(Number(match[1]), false);
     else {
       const view = new URLSearchParams(location.search).get("view");
-      state.view = ["tasks","reports","settings"].includes(view) ? view : "leads";
-      if (state.view === "reports" && !Object.keys(state.reportFilters).length) setReportPeriod("month");
+      state.view = ["tasks","reports","settings"].includes(view) && (view !== "settings" || state.boot.can_manage) ? view : "leads";
+      if (state.view === "reports" && state.reportPeriod === null) setReportPeriod("month");
       render();
     }
   });
