@@ -70,6 +70,25 @@ def test_owner_edit_and_source_preservation(app, factory):
     assert stale.status_code == 409
 
 
+@pytest.mark.parametrize('source', ['Manual Entry', 'Facebook', 'Instagram', 'Contact Form', 'Email', 'Other'])
+def test_caller_lead_source_persists_on_reopen(app, factory, source):
+    c = client(app, 'sales')
+    original = post(c, 'leads', {'owner_name': 'Existing owner'}).json
+    assert original['source_name'] == 'Manual entry'
+
+    created = post(c, 'leads', {'owner_name': 'New owner', 'source_name': source})
+    assert created.status_code == 200, created.json
+    reopened = client(app, 'sales').get(f"/sales/api/leads/{created.json['id']}").json
+    assert reopened['source_id'] == created.json['source_id']
+    assert reopened['source_name'].casefold() == source.casefold()
+    if source == 'Manual Entry':
+        assert reopened['source_id'] == original['source_id']
+
+    existing = c.get(f"/sales/api/leads/{original['id']}").json
+    assert existing['source_id'] == original['source_id']
+    assert existing['source_name'] == original['source_name']
+
+
 @pytest.mark.parametrize('values', [
     {'owner_name': ''}, {'owner_name': 'Jamie', 'email': 'not-email'},
     {'owner_name': 'Jamie', 'source_reference': 'N/A'},

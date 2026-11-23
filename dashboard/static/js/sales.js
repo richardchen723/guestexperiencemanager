@@ -136,6 +136,7 @@
     ...state.boot.users.map((u) => [u.id, u.name]),
   ];
   const channelOptions = [["email","Email"],["phone","Phone"],["sms","SMS"],["whatsapp","WhatsApp"]];
+  const leadSourceOptions = ["Manual Entry", "Facebook", "Instagram", "Contact Form", "Email", "Other"];
   const sources = () =>
     state.boot.sources.filter((s) => s.active).map((s) => [s.id, s.name]);
   const options = (items, selected) =>
@@ -150,15 +151,19 @@
       required = false,
       wide = false,
       items = [],
+      placeholder = "",
       hint = "",
       min,
       step,
       max,
     } = opts;
     const attrs = `name="${name}" ${hint ? `aria-describedby="sales-hint-${name}"` : ""} aria-label="${esc(label)}" ${required ? "required" : ""} ${min !== undefined ? `min="${min}"` : ""} ${max !== undefined ? `max="${max}"` : ""} ${step ? `step="${step}"` : ""}`;
+    const blankOption = placeholder
+      ? `<option value="" hidden disabled ${value === "" ? "selected" : ""}>${esc(placeholder)}</option>`
+      : "";
     const control =
       type === "select"
-        ? `<select ${attrs}>${options(items, value)}</select>`
+        ? `<select ${attrs}>${blankOption}${options(items, value)}</select>`
         : type === "textarea"
           ? `<textarea ${attrs}>${esc(value)}</textarea>`
           : `<input type="${type}" value="${esc(value)}" ${attrs} ${type === "url" ? 'placeholder="https://…"' : ""}>`;
@@ -379,11 +384,13 @@
     const d = state.deal;
     if (!d) return "";
     const owner = d.contacts[0];
+    const sourceName = leadSourceOptions.find((source) => source.toLowerCase() === d.source_name?.toLowerCase())
+      ?? d.source_name;
 
     const statusControl = d.outcome === "won" ? statusBadge(d) :
       `<div class="sales-status-control"><label for="sales-lead-status">Lead status</label><select id="sales-lead-status" aria-describedby="sales-lead-status-help">${options(statusOptions(),d.lead_status)}</select><small id="sales-lead-status-help" role="status" aria-live="polite">Saves automatically.${d.tasks.some(t=>t.status === "open") ? " Closed/Lost cancels open tasks and appointments." : ""}</small></div>`;
     return `<div class="sales-detail-header"><div class="sales-between">${btn("back","← All leads","","link")}${btn("next-lead","Next lead →")}</div><div class="sales-between"><div><h1 tabindex="-1">${esc(d.owner_name)}</h1>${statusControl}</div><div class="sales-actions">${btn("focus-note","Add note")}${d.outcome === "open" ? btn("task","Schedule task") : ""}</div></div></div>
-    <div class="sales-owner-grid"><section class="sales-panel"><div class="sales-between"><h2>Owner / contact</h2>${btn("edit-owner","Edit")}</div>${pair("Name",d.owner_name)}${pair("Phone number",owner?.phone)}${pair("Email address",owner?.email)}${pair("Lead source",d.source_name)}${pair("Salesperson",d.assigned_name)}${d.source_reference ? link(d.source_reference,"Source evidence") : ""}${owner?.permissions.filter(p=>["blocked","opted_out"].includes(p.status)).map(p=>`<p>${badge(p.channel+": "+p.status.replaceAll("_"," "),"danger")}</p>`).join("") || ""}<details><summary>Contacts & saved details</summary>${d.contacts.map(contactLine).join("")}${btn("add-contact","Add contact")}${btn("link-record","Link existing record")}${pair("Original opportunity title",d.title)}${pair("Owner account",d.account_name)}${pair("Captured",date(d.created_at))}</details></section>
+    <div class="sales-owner-grid"><section class="sales-panel"><div class="sales-between"><h2>Owner / contact</h2>${btn("edit-owner","Edit")}</div>${pair("Name",d.owner_name)}${pair("Phone number",owner?.phone)}${pair("Email address",owner?.email)}${pair("Lead source",sourceName)}${pair("Salesperson",d.assigned_name)}${d.source_reference ? link(d.source_reference,"Source evidence") : ""}${owner?.permissions.filter(p=>["blocked","opted_out"].includes(p.status)).map(p=>`<p>${badge(p.channel+": "+p.status.replaceAll("_"," "),"danger")}</p>`).join("") || ""}<details><summary>Contacts & saved details</summary>${d.contacts.map(contactLine).join("")}${btn("add-contact","Add contact")}${btn("link-record","Link existing record")}${pair("Original opportunity title",d.title)}${pair("Owner account",d.account_name)}${pair("Captured",date(d.created_at))}</details></section>
     <section class="sales-panel"><div class="sales-between"><h2>Property</h2>${d.outcome !== "won" ? btn("add-property","Add property") : ""}</div>${d.properties.map(p=>`<article class="sales-property"><div class="sales-between"><strong>${esc(p.address || "Address not entered")}</strong>${btn("edit-property","Edit",`data-id="${p.id}"`)}</div>${pair("Bedrooms",p.bedrooms)}${pair("Bathrooms",p.bathrooms)}${pair("Special features / amenities",p.amenities.join(" · "))}${p.name || p.market || p.property_type || p.rental_status || p.listing_id ? `<details><summary>Additional property details</summary>${pair("Saved property name",p.name)}${pair("Market",p.market)}${pair("Property type",p.property_type)}${pair("Rental status",p.rental_status)}${pair("Operational listing",p.listing_id)}</details>` : ""}</article>`).join("") || '<p class="sales-subtle">No property details yet.</p>'}</section></div>
     <div class="sales-detail-grid"><section class="sales-panel"><h2>Internal notes</h2><form id="sales-note-form" class="sales-note-composer" data-mobile-enhancements="off"><label class="sales-field"><span class="sales-sr-only">New internal note</span><textarea name="body" id="sales-note-body" aria-label="New internal note" placeholder="Add notes from your conversation…" rows="3" required maxlength="10000">${esc(state.noteDrafts[d.id] || "")}</textarea></label><div class="sales-between"><small><span id="sales-note-feedback" role="status" aria-live="polite">Each note is saved with your name, date and time.</span></small><button type="submit" class="primary">Save note</button></div></form>${d.summary ? `<details class="sales-legacy-context" open><summary>Earlier internal notes</summary><p class="sales-plain">${esc(d.summary)}</p></details>` : ""}${d.discovery_notes ? `<details><summary>Earlier discovery notes</summary><p class="sales-plain">${esc(d.discovery_notes)}</p></details>` : ""}<div class="sales-timeline" id="sales-notes">${d.notes.map(activityHTML).join("") || '<p class="sales-subtle">Add notes from your conversations and follow-ups.</p>'}</div>${d.notes_before ? btn("more-notes","Load earlier notes",`data-before="${d.notes_before}"`) : ""}</section><aside>${tasksPanel(d)}</aside></div>
     <details class="sales-panel"><summary>Activity history</summary><div class="sales-timeline" id="sales-timeline">${d.activities.map(activityHTML).join("")}</div>${d.activity_has_more ? btn("more-activity","Load earlier activity",`data-before="${Math.min(...d.activities.map(a=>a.id))}"`) : ""}</details>`;
@@ -617,11 +624,11 @@
         field("address","Property address","text","",{wide:true}) +
         field("assigned_user_id","Salesperson","select","",{items:personOptions()}) +
         field("lead_status","Lead status","select","new",{items:statusOptions()}) +
+        field("source_name","Lead Source","select","",{items:leadSourceOptions,placeholder:"Select a source",wide:true}) +
         field("internal_notes","Internal notes","textarea","",{wide:true}) +
-        `<details class="wide"><summary>Source details (optional)</summary><div class="sales-fields">` +
-        field("source_id","Lead source","select","",{items:[["","Manual entry"],...state.boot.sources.filter(x=>x.active && x.name.toLowerCase()!=="manual entry").map(x=>[x.id,x.name])]}) +
+        `<details class="wide"><summary>Source evidence (optional)</summary><div class="sales-fields">` +
         field("source_reference","Source evidence link","url","",{hint:"Leave blank if unknown. Use an HTTPS URL when provided."}) + "</div></details>",
-        fd=>mutation("leads",{owner_name:fd.get("owner_name"),phone:fd.get("phone"),email:fd.get("email"),address:fd.get("address"),assigned_user_id:fd.get("assigned_user_id") ? Number(fd.get("assigned_user_id")) : null,lead_status:fd.get("lead_status"),source_id:fd.get("source_id") ? Number(fd.get("source_id")) : null,source_reference:fd.get("source_reference"),internal_notes:fd.get("internal_notes")}),"Create lead");
+        fd=>mutation("leads",{owner_name:fd.get("owner_name"),phone:fd.get("phone"),email:fd.get("email"),address:fd.get("address"),assigned_user_id:fd.get("assigned_user_id") ? Number(fd.get("assigned_user_id")) : null,lead_status:fd.get("lead_status"),source_name:fd.get("source_name") || null,source_reference:fd.get("source_reference"),internal_notes:fd.get("internal_notes")}),"Create lead");
       return;
     }
     if (action === "edit-owner") {
