@@ -1,10 +1,12 @@
 import json
 import secrets
+from datetime import date
 
 from flask import Blueprint, g, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from .models import get_session, Report
 from .service import MAX_BYTES, ReportError, latest, query, rate, save, serialize
+from .presentation import dashboard, history as chart_history, projection, actual_status
 
 visibility_bp = Blueprint("visibility", __name__, url_prefix="/visibility")
 
@@ -100,7 +102,11 @@ def index():
     session.setdefault("visibility_csrf", secrets.token_urlsafe(32))
     def load(db):
         records, count = latest(db, page)
-        return render_template("visibility/index.html", records=records, count=count, page=page, rate=rate)
+        charts = chart_history(db)
+        displays = {r["id"]: r for r in charts}
+        for r in records:
+            displays.setdefault(r["id"], {"key_gaps": [a["title"] for a in r["actions"] if a["status"] not in {"verified", "implemented", "rejected"}][:3]})
+        return render_template("visibility/index.html", records=records, count=count, page=page, rate=rate, displays=displays, chart_data=dashboard(charts))
     return run(load)
 
 
@@ -116,7 +122,12 @@ def detail_data(db, record_id):
 def detail(record_id):
     def load(db):
         report, history = detail_data(db, record_id)
-        return render_template("visibility/detail.html", report=report, history=history, rate=rate)
+        display = projection(report)
+        # A historical revision gets its own exact projection, never a later score.
+        charts = chart_history(db, through=date.fromisoformat(report["week_start"]))
+        charts = [r for r in charts if r["week"] != report["week_start"]]
+        charts.append(dict(id=report["id"], week=report["week_start"], revision=report["revision"], status=report["status"], **display))
+        return render_template("visibility/detail.html", report=report, history=history, rate=rate, display=display, chart_data=dashboard(charts), actual_status=actual_status)
     return run(load)
 
 

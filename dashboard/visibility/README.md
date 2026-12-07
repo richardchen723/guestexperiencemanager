@@ -37,7 +37,7 @@ to make performance look better. No edits of historical raw baseline evidence.
    accessible product. Keep Seattle / US English / USD. Preserve actual model,
    mode, search evidence, locale and timestamps. Never replace consumer results
    with this coding assistant/API, regenerate for better results, or bypass quotas.
-   Retain every blocked/error row. Meta Muse remains awaiting access by owner choice.
+   Retain every blocked/error row. Muse runs the same traveler prompts in separate personalized side chats; owner-approved memory contamination stays explicitly separate. Also run the five frozen homeowner scenarios twice per provider, with Muse personalized owners separate from travelers and clean owners.
 3. Collect authorized Google Search Console and Bing reports: exact complete
    periods, comparable prior periods, site/query/page/country/device filters,
    clicks, impressions, CTR and average position. Separate brand and non-brand.
@@ -56,8 +56,7 @@ to make performance look better. No edits of historical raw baseline evidence.
    single before/after change. Do not promise first position or special AI markup.
 7. Prioritize three next actions by evidence, business relevance, confidence and
    effort. Each has an exact page/query/issue, owner, next step, success measure,
-   review date, status and follow-up. Include proposed copy/implementation details
-   when evidence supports them. Ask and wait on uncertain facts. Keep deferred
+   review date, status and follow-up. Keep proposals as concise action bullets; do not draft or apply improvement code/content or create implementation tickets. Ask and wait on uncertain facts. Keep deferred
    GVR, payment policy and personal-story decisions unchanged. A report authorizes
    measurement and proposals, not automatic website/channel changes or paid access.
 8. Publish a new weekly record even when partially blocked, with candid limitations.
@@ -124,3 +123,86 @@ and the two additive blueprint/navigation hunks against current deployed files.
 Abort on preimage drift. Run the explicit additive migration, reload only the
 dashboard, verify health/authenticated UI, and preserve the backup for rollback.
 The new table can remain during a code rollback; do not delete measured reports.
+
+## Visual dashboard (December 2026)
+
+The overview now leads with SEO and GEO charts, not narrative paragraphs. Each
+week has at most five short gap bullets. Detail pages preserve every answer,
+source, action, limitation and revision behind expandable sections. Evidence
+filters distinguish actual captured/blocked/error results from the legacy
+`excluded` storage convention used for owner and personalized samples.
+
+The charts never combine providers, homeowner/traveler audiences, or personalized
+Muse with clean sessions. Coverage totals describe collection only, not ranking.
+Missing results remain null. SEO lines and delta badges require identical scope,
+a matching comparison key and consecutive complete seven-day periods. Consumer
+points connect only when an author explicitly confirms matching test conditions;
+personalized observations never receive that key. Citation denominators remain
+complete captures only, with archived legacy-method dots explicitly marked.
+
+### Authoring chart-ready weekly reports
+
+Schema version 1 accepts an OPTIONAL `visuals` object. Existing producers continue
+to work, and the builder preserves this object from the authored narrative.
+Add it on every new weekly run so measured search and supplemental cohorts appear
+in the charts. Do not derive chart scores by keyword-matching generated answers.
+
+```json
+{
+  "visuals": {
+    "key_gaps": ["One short evidence-backed gap per bullet; at most 180 characters."],
+    "seo": [{
+      "engine": "google",
+      "metric": "clicks",
+      "value": null,
+      "start": "2026-12-05",
+      "end": "2026-12-11",
+      "segment": "Domain property · Web",
+      "comparable_key": "google-property-7d-v1",
+      "source": "https://search.google.com/search-console",
+      "note": "Example only: replace with measured evidence after the period completes."
+    }],
+    "geo": []
+  }
+}
+```
+
+- `seo`: up to 64 observations. Engine `google` or `bing` uses `clicks`,
+  `impressions`, `ctr` (0–100) or `position`; `bing_ai` uses `citations` only.
+  Exact start/end must span seven days and end no later than observation time.
+  Use null for unknown values. Keep country/device/query/page subsets in their
+  own segment; never mix them with whole-property totals. Use a stable
+  `comparable_key` only when source, scope and measurement method match; otherwise
+  null. The overview displays the latest exact segment per engine/metric.
+- `geo`: up to eight explicit provider/audience cohorts. Each includes `provider`
+  (`chatgpt`, `gemini`, `claude`, `muse`), `audience` (`traveler` or `owner`),
+  `personalized` (true only for Muse), `completed`, `planned`, `recommendations`
+  and `citations` (`{"n":null,"d":0}` when unknown), `citation_basis`
+  (`complete_only`, `legacy`, `unavailable`), `comparable_key` and `note`.
+  Completed/planned must reconcile with actual samples. Clean traveler scores
+  must equal the existing provider scorecard. Citation denominator cannot exceed
+  complete source captures. Owner recommendations require the reviewed
+  company-level annotation, not a vacation-home mention.
+- Keep `comparable_key` null for Muse. For clean cohorts, assign the same key
+  only after verifying matched prompts, eligible prompt set, model/version, mode,
+  search availability, location/egress, scoring method and capture completeness.
+  Unknown models or materially different coverage prevent a matched claim.
+- Default clean traveler projections use the existing scorecard and correct
+  traveler-only planning denominator. Supplemental rates without explicit
+  reviewed `visuals.geo` remain unavailable; coverage is still shown.
+
+Five existing published weeks have manually reviewed presentation projections in
+`reviewed_history.json`. These are bound to exact record ID, revision and original
+fingerprint, so they cannot apply to a changed report. They add graph-ready
+measurements and short bullets without rewriting any raw report. An unknown
+historical revision displays its own evidence and avoids guessed chart values.
+The overview queries only lightweight summaries, bounded to 104 latest weeks;
+full answer payloads are loaded only on a detail page. No database migration is
+needed. Do not delete or republish old reports to redesign the page.
+
+Validation: `python -m pytest dashboard/visibility/tests -q` plus real-browser
+checks for desktop/mobile, selector changes, keyboard-focus chart details,
+missing/zero values, separate Muse/owner cohorts, and evidence filters. Deploy
+only the visibility module, its templates and its CSS/JS; preserve unrelated
+production overlays. New runtime files include `presentation.py`,
+`reviewed_history.json`, `_charts.html` and `visibility.js`.

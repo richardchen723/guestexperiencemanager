@@ -1,0 +1,21 @@
+<section class="vis-kpis" aria-label="Latest measurement highlights" id="vis-kpis"></section>
+<div class="vis-chart-grid">
+  <section class="vis-panel vis-search" aria-labelledby="seo-heading">
+    <div class="vis-panel-heading"><div><span class="vis-eyebrow">SEO</span><h2 id="seo-heading">Search traffic</h2></div><div class="vis-controls"><label class="vis-sr-only" for="seo-engine">Search engine</label><select id="seo-engine"><option value="google">Google</option><option value="bing">Bing</option></select><label class="vis-sr-only" for="seo-metric">Search metric</label><select id="seo-metric"><option value="clicks">Clicks</option><option value="impressions">Impressions</option><option value="ctr">Click-through rate</option><option value="position">Average position</option></select></div></div>
+    <div class="vis-chart-head" id="seo-value"></div><div class="vis-chart" id="seo-chart"></div>
+    <p class="vis-chart-note" id="seo-note">Complete seven-day periods. Missing data stays blank.</p>
+  </section>
+  <section class="vis-panel vis-search-ai" aria-labelledby="bing-ai-heading">
+    <div class="vis-panel-heading"><div><span class="vis-eyebrow">GEO · SEARCH AI</span><h2 id="bing-ai-heading">Cited by Bing AI</h2></div><span class="vis-tag">Copilot + partners</span></div>
+    <div class="vis-chart-head" id="bing-value"></div><div class="vis-chart" id="bing-chart"></div>
+    <p class="vis-chart-note">Citations in Bing AI reporting. Separate from our consumer-app tests.</p>
+  </section>
+</div>
+<section class="vis-panel vis-geo" aria-labelledby="geo-heading">
+  <div class="vis-panel-heading"><div><span class="vis-eyebrow">GEO · CONSUMER AI</span><h2 id="geo-heading">Do AI agents recommend us?</h2></div><div class="vis-controls"><label class="vis-sr-only" for="geo-audience">Benchmark audience</label><select id="geo-audience"><option value="traveler">Travelers</option><option value="owner">Homeowners</option></select><label class="vis-sr-only" for="geo-metric">AI visibility metric</label><select id="geo-metric"><option value="recommendations">Top-three recommendations</option><option value="citations">Website citations</option></select></div></div>
+  <div class="vis-geo-toolbar"><div class="vis-segmented" role="group" aria-label="AI session type"><button type="button" data-cohort="clean" aria-pressed="true">Clean sessions</button><button type="button" data-cohort="personalized" aria-pressed="false">Muse · personalized</button></div><span class="vis-chart-note" id="geo-caution">Separate scores for each provider.</span></div>
+  <div class="vis-geo-layout"><div class="vis-chart" id="geo-chart"></div><div id="geo-latest" class="vis-provider-scores" aria-live="polite"></div></div>
+  <div class="vis-chart-footer"><p class="vis-chart-note" id="geo-note">Unconnected dots mean test conditions differ. Missing runs are not zero.</p><details class="vis-data-table"><summary>View chart data</summary><div id="chart-table" class="vis-table-scroll"></div></details></div>
+</section>
+<noscript><p class="vis-empty">Enable JavaScript for interactive charts. Weekly gaps and full evidence remain available below.</p></noscript>
+<script id="visibility-chart-data" type="application/json">{{ chart_data | tojson }}</script>

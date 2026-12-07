@@ -1,0 +1,639 @@
+{
+  "6": {
+    "revision": 6,
+    "fingerprint": "dbead5f4b1e1944638f1a092a03db9a34f14eee4256be7648c2e9ef9a32eb601",
+    "key_gaps": [
+      "Management coverage, fees and owner terms need clearer evidence.",
+      "Some external sources still repeat outdated property facts.",
+      "Search data is processing; a comparable baseline is not yet available."
+    ],
+    "geo": [
+      {
+        "provider": "muse",
+        "audience": "traveler",
+        "personalized": true,
+        "completed": 40,
+        "planned": 40,
+        "recommendations": {
+          "n": 29,
+          "d": 40
+        },
+        "citations": {
+          "n": 19,
+          "d": 40
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Personalized side chats; evolving account memory. Observations only, not organic ranking gains."
+      }
+    ],
+    "seo": []
+  },
+  "8": {
+    "revision": 2,
+    "fingerprint": "87aa23f8f2d1dcf32d1cddf597fd99573354620c7cf3c2b6709c2cb5258dd77d",
+    "key_gaps": [
+      "Google has not indexed the owner page yet.",
+      "The wellness shortlist and kayak guide need clearer home matches.",
+      "Legacy booking URLs still attract search impressions."
+    ],
+    "geo": [
+      {
+        "provider": "muse",
+        "audience": "traveler",
+        "personalized": true,
+        "completed": 40,
+        "planned": 40,
+        "recommendations": {
+          "n": 34,
+          "d": 40
+        },
+        "citations": {
+          "n": 29,
+          "d": 40
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Personalized side chats; evolving account memory. Observations only, not organic ranking gains."
+      },
+      {
+        "provider": "chatgpt",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 1,
+        "planned": 10,
+        "recommendations": {
+          "n": 1,
+          "d": 1
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "gemini",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 9,
+        "planned": 10,
+        "recommendations": {
+          "n": 0,
+          "d": 9
+        },
+        "citations": {
+          "n": 0,
+          "d": 9
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "claude",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 3,
+        "planned": 10,
+        "recommendations": {
+          "n": 0,
+          "d": 3
+        },
+        "citations": {
+          "n": 0,
+          "d": 2
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "muse",
+        "audience": "owner",
+        "personalized": true,
+        "completed": 10,
+        "planned": 10,
+        "recommendations": {
+          "n": 10,
+          "d": 10
+        },
+        "citations": {
+          "n": 10,
+          "d": 10
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Personalized owner cohort; evolving account memory."
+      }
+    ],
+    "seo": []
+  },
+  "9": {
+    "revision": 1,
+    "fingerprint": "5ee2cfb09617f6ea754098f5d417773ce4dd70b2baad0033390192abb7e2dc8a",
+    "key_gaps": [
+      "The wellness guide omits Aurora from its structured shortlist.",
+      "Fair\u2019s kayak description lacks a direct home link.",
+      "Desktop access blocked this week\u2019s AI tests and search exports."
+    ],
+    "geo": [
+      {
+        "provider": "muse",
+        "audience": "traveler",
+        "personalized": true,
+        "completed": 0,
+        "planned": 40,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Personalized side chats; evolving account memory. Observations only, not organic ranking gains."
+      },
+      {
+        "provider": "chatgpt",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "gemini",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "claude",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "muse",
+        "audience": "owner",
+        "personalized": true,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Personalized owner cohort; evolving account memory."
+      }
+    ],
+    "seo": []
+  },
+  "10": {
+    "revision": 1,
+    "fingerprint": "c917cb9a4b2df8ac7a5ab464ca9cd7c8a259a4bb5c319fff94d2a3815f0bc681",
+    "key_gaps": [
+      "Structured data is missing after the URL migration.",
+      "The analytics script no longer sets the internal-traffic tag.",
+      "Owner indexing and newly published management terms need verification."
+    ],
+    "geo": [
+      {
+        "provider": "muse",
+        "audience": "traveler",
+        "personalized": true,
+        "completed": 0,
+        "planned": 40,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Personalized side chats; evolving account memory. Observations only, not organic ranking gains."
+      },
+      {
+        "provider": "chatgpt",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "gemini",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "claude",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "muse",
+        "audience": "owner",
+        "personalized": true,
+        "completed": 0,
+        "planned": 10,
+        "recommendations": {
+          "n": null,
+          "d": 0
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Personalized owner cohort; evolving account memory."
+      }
+    ],
+    "seo": []
+  },
+  "11": {
+    "revision": 1,
+    "fingerprint": "b163395db28263a6a47a5a06b8df8205744255944229a025aca47a63ac3c9908",
+    "key_gaps": [
+      "Seven guides still overstate Aurora\u2019s folding-mattress spaces.",
+      "Relevant PNW and Lake Sutherland searches get impressions but no clicks.",
+      "Management commission calculations and dated performance proof remain unclear."
+    ],
+    "geo": [
+      {
+        "provider": "muse",
+        "audience": "traveler",
+        "personalized": true,
+        "completed": 40,
+        "planned": 40,
+        "recommendations": {
+          "n": 34,
+          "d": 40
+        },
+        "citations": {
+          "n": 21,
+          "d": 40
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Personalized side chats; evolving account memory. Observations only, not organic ranking gains."
+      },
+      {
+        "provider": "chatgpt",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 10,
+        "planned": 10,
+        "recommendations": {
+          "n": 8,
+          "d": 10
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "gemini",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 10,
+        "planned": 10,
+        "recommendations": {
+          "n": 4,
+          "d": 10
+        },
+        "citations": {
+          "n": 4,
+          "d": 10
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "claude",
+        "audience": "owner",
+        "personalized": false,
+        "completed": 1,
+        "planned": 10,
+        "recommendations": {
+          "n": 0,
+          "d": 1
+        },
+        "citations": {
+          "n": null,
+          "d": 0
+        },
+        "citation_basis": "unavailable",
+        "comparable_key": null,
+        "note": "Owner-company recommendations. Changed coverage and test conditions; no matched trend."
+      },
+      {
+        "provider": "muse",
+        "audience": "owner",
+        "personalized": true,
+        "completed": 10,
+        "planned": 10,
+        "recommendations": {
+          "n": 10,
+          "d": 10
+        },
+        "citations": {
+          "n": 10,
+          "d": 10
+        },
+        "citation_basis": "complete_only",
+        "comparable_key": null,
+        "note": "Personalized owner cohort; evolving account memory."
+      }
+    ],
+    "seo": [
+      {
+        "engine": "google",
+        "metric": "clicks",
+        "value": 31,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "clicks",
+        "value": 80,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "impressions",
+        "value": 1717,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "impressions",
+        "value": 1694,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "ctr",
+        "value": 1.8,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "ctr",
+        "value": 4.7,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "position",
+        "value": 16.0,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "google",
+        "metric": "position",
+        "value": 12.9,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Domain property \u00b7 Web",
+        "comparable_key": "google-property-7d-v1",
+        "source": "https://search.google.com/search-console",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "clicks",
+        "value": 0,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "clicks",
+        "value": 3,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "impressions",
+        "value": 20,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "impressions",
+        "value": 31,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "ctr",
+        "value": 0,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing",
+        "metric": "ctr",
+        "value": 9.68,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Verified www property \u00b7 Web + Chat",
+        "comparable_key": "bing-property-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Equal complete seven-day windows. CTR uses source rounding."
+      },
+      {
+        "engine": "bing_ai",
+        "metric": "citations",
+        "value": 22,
+        "start": "2026-11-07",
+        "end": "2026-11-13",
+        "segment": "Copilot / partner reporting",
+        "comparable_key": "bing-ai-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Bing AI Performance daily table; citations are not clicks or bookings."
+      },
+      {
+        "engine": "bing_ai",
+        "metric": "citations",
+        "value": 0,
+        "start": "2026-11-14",
+        "end": "2026-11-20",
+        "segment": "Copilot / partner reporting",
+        "comparable_key": "bing-ai-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Bing AI Performance daily table; citations are not clicks or bookings."
+      },
+      {
+        "engine": "bing_ai",
+        "metric": "citations",
+        "value": 22,
+        "start": "2026-11-21",
+        "end": "2026-11-27",
+        "segment": "Copilot / partner reporting",
+        "comparable_key": "bing-ai-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Bing AI Performance daily table; citations are not clicks or bookings."
+      },
+      {
+        "engine": "bing_ai",
+        "metric": "citations",
+        "value": 5,
+        "start": "2026-11-28",
+        "end": "2026-12-04",
+        "segment": "Copilot / partner reporting",
+        "comparable_key": "bing-ai-7d-v1",
+        "source": "https://www.bing.com/webmasters",
+        "note": "Bing AI Performance daily table; citations are not clicks or bookings."
+      }
+    ]
+  }
+}
