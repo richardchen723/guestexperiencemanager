@@ -95,7 +95,7 @@ def validate(data):
     if not isinstance(data, dict):
         raise ReportError("Provide one report object.")
     required = {"schema_version", "site", "week_start", "kind", "status", "title", "summary", "observed_start", "observed_end", "protocol", "comparison", "providers", "search_metrics", "insights", "actions", "changes", "limitations", "samples", "sources"}
-    if set(data) != required or data.get("schema_version") != 1 or data.get("site") != SITE:
+    if not required <= set(data) or set(data) - required - {"visuals"} or data.get("schema_version") != 1 or data.get("site") != SITE:
         raise ReportError("Unsupported report schema or site; use the documented contract.")
     week = day(data["week_start"], "Week start")
     if week.weekday() != 0:
@@ -197,6 +197,8 @@ def validate(data):
         for status, field in (("completed", "scored"), ("blocked", "blocked"), ("error", "errors"), ("excluded", "excluded")):
             if sum(s["status"] == status for s in samples) != p[field]:
                 raise ReportError(f"{p['label']}: sample evidence must reconcile with {field}.")
+    from .presentation import validate_visuals
+    validate_visuals(data)
     encoded = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     if len(encoded.encode()) > MAX_BYTES:
         raise ReportError("Keep each report below 2 MB.", 413)
@@ -225,6 +227,8 @@ def save(db, data, command_key, expected_revision, actor):
     if (current.revision if current else 0) != expected_revision:
         raise ReportError("A newer report exists. Read it before publishing a correction.", 409)
     summary = {k: payload[k] for k in ("site", "week_start", "kind", "status", "title", "summary", "comparison", "providers", "actions")}
+    from .presentation import compact
+    summary["display"] = compact(payload)
     record = Report(site=SITE, week_start=week, revision=expected_revision + 1, command_key=command_key, fingerprint=fingerprint, actor=actor, payload=payload, summary=summary)
     db.add(record)
     db.flush()

@@ -126,7 +126,7 @@ def test_model_text_is_escaped(app,sessions):
     report=fixture_report();report["summary"]='<script>alert("untrusted")</script>'
     with sessions() as db:
         save(db,report,"xss",0,"qa");db.commit()
-    html=app.test_client().get("/visibility/").data.decode()
+    html=app.test_client().get("/visibility/reports/1").data.decode()
     assert '<script>alert("untrusted")</script>' not in html
     assert '&lt;script&gt;' in html
 
