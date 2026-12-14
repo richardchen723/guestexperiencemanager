@@ -312,3 +312,31 @@ def migrate(connection):
     for name in ("activities", "stage_history", "contact_permissions", "proposals", "proposal_actions", "agreements"):
         connection.execute(text(f"DROP TRIGGER IF EXISTS immutable_history ON sales.{name}"))
         connection.execute(text(f"CREATE TRIGGER immutable_history BEFORE UPDATE OR DELETE ON sales.{name} FOR EACH ROW EXECUTE FUNCTION sales.reject_history_edit()"))
+
+
+class OwnerInquiry(Versioned, Base):
+    """Unverified evidence. No contact or sales opportunity until a person confirms it."""
+    __tablename__ = "agent_inquiries"
+    id = Column(Integer, primary_key=True)
+    reference = Column(String(280), unique=True, nullable=False)
+    received_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    payload = Column(Document, nullable=False)
+    channels = Column(Document, nullable=False)
+    delivery = Column(String(20))
+    state = Column(String(20), nullable=False, default="pending", index=True)
+    deal_id = Column(Integer, ForeignKey("sales.deals.id"))
+    reviewed_by = Column(String(240))
+
+
+class OwnerEstimate(Base):
+    """The three rendered documents are frozen together. A revision is a new row."""
+    __tablename__ = "agent_estimates"
+    __table_args__ = (UniqueConstraint("deal_id", "number"),)
+    id = Column(Integer, primary_key=True)
+    deal_id = Column(Integer, ForeignKey("sales.deals.id"), nullable=False)
+    number = Column(Integer, nullable=False)
+    packet = Column(Document, nullable=False)
+    prepared_by = Column(String(240), nullable=False)
+    prepared_at = Column(DateTime(timezone=True), nullable=False)
+    approved_by = Column(String(240))
+    approved_at = Column(DateTime(timezone=True))

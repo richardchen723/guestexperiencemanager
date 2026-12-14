@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enchanted Havens · Annual rental estimate</title>
+<style>
+* {box-sizing:border-box} body {margin:0;background:#edf0eb;color:#183b32;font:15px/1.55 system-ui,sans-serif}
+main {width:min(100%,780px);margin:26px auto;background:#fffefa;padding:clamp(20px,6vw,60px);overflow-wrap:anywhere}
+header,footer,aside,div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header,footer {font-size:12px;border-bottom:1px solid #bac8bc;padding-bottom:15px}
+header strong,h1,h2,aside b {font:normal 28px/1.2 Georgia,serif;letter-spacing:-.5px}
+h1 {font-size:clamp(32px,4vw,43px);margin:26px 0 8px}h2 {font-size:23px;margin:26px 0 8px}
+p {margin:8px 0 16px;color:#37534c} aside {padding:15px 0;border-block:2px solid #275344;margin:16px 0;font-weight:650}
+div {padding:5px 0;border-bottom:1px solid #dfe6dc;font-variant-numeric:tabular-nums}
+footer {margin-top:22px;border:0;color:#4b635d}small {color:#54695e}
+.alert {color:#97440c;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+@media print {body,main {margin:0;padding:0;background:white;font-size:11pt} main {width:100%} @page {margin:16mm}}
+</style>
+</head>
+<body><main>
+<header><strong>Enchanted Havens</strong><span class="alert">{% if preview %}Sample · {% endif %}{% if not approved %}Draft · For internal review{% endif %}</span></header>
+<h1>{{ a.home }}</h1>
+<p>{{ a.plan }} management proposal · One year · USD</p>
+<p>This estimate sets aside {{ a.owner_nights }} nights for your own stays. It assumes guests book {{ a.booked }} nights at an average rate of {{ usd(a.adr) }}. Together, we can adjust those dates and see how the change affects your income.</p>
+<h2>Where the rental income goes</h2>
+{% for name,value in amounts %}<div><span>{{ name }}</span><span>{% if loop.index > 2 and value != "0.00" %}−{% endif %}{{ usd(value) }}</span></div>{% endfor %}
+<aside><span>Estimated annual balance</span><b>{{ usd(p.net) }}</b></aside>
+<h2>How the fee works</h2>
+<p>{{ p.terms }}</p>
+<p>Estimated management fee &nbsp; {{ a.fee_percent|float|round(2) }}% × {{ usd(p.basis_amount) }} = {{ usd(p.fee) }}</p>
+<small>{{ p.limit }} This is an illustration, subject to the final management agreement.</small>
+<footer><span>Enchanted Havens · stays@enchantedhavens.com</span><span>Proposal v{{ number }}</span></footer>
+</main></body></html>

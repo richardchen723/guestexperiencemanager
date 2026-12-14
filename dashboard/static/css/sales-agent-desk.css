@@ -1,0 +1,270 @@
+/* Agent workspace. The standalone evidence viewer uses the shared agent styles only. */
+#eh-agent.agent-workspace {
+  --cold:#f6f8fc; --ink:#18243b; --brand:#3052ba; --muted:#52627b; --line:#dce3ed;
+  --gutter:26px; --rule:1px solid var(--line);
+  position:relative;container:agent / inline-size; max-width:1400px; padding-bottom:36px; font-variant-numeric:tabular-nums;
+  caret-color:var(--brand); scrollbar-color:#b2c2da transparent; overflow-wrap:anywhere;
+}
+#eh-agent ::selection {background:#d5e1ff;color:#142242}
+#eh-agent ::placeholder {color:#607086}
+#eh-agent a {text-underline-offset:3px}
+#eh-agent :focus-visible {outline-offset:1px}
+#eh-agent #owner-name:focus {outline:none}
+#eh-agent :is(button,input,textarea,select){border-radius:8px}
+#eh-agent button {line-height:1.35}
+#eh-agent button.primary {background:#3054bd}
+#eh-agent button.primary:hover {background:#24429a}
+#eh-agent :where(.agent-top,.agent-title,.agent-tools,.agent-tabs,.agent-infoline,.agent-counts,.owner-heading-top,
+  .owner-facts,.owner-facts span,.agent-section-heading,.agent-section-heading h3,.agent-actions,.owner-line,.owner-meta,
+  .agent-task span,.agent-warning,.agent-filters,.agent-status,.owner-heading-top a,.agent-section-heading a,.agent-top a) {
+  display:flex; align-items:center; gap:8px
+}
+#eh-agent :where(.agent-top,.agent-tabs,.agent-infoline,.owner-heading-top,.agent-section-heading,.owner-line) {justify-content:space-between}
+#eh-agent .agent-top {min-height:44px;margin-bottom:7px}
+#eh-agent .agent-top a {gap:6px}
+#eh-agent .agent-title {gap:18px}
+#eh-agent .agent-title h1 {font-weight:700;letter-spacing:-.035em}
+#eh-agent .parent-link {color:var(--muted);padding-right:17px;border-right:var(--rule);min-height:26px}
+#eh-agent .agent-tools {gap:18px}
+#eh-agent .agent-tools button {padding:8px 13px;min-height:37px}
+#eh-agent .agent-tabs {min-height:0;padding:0;margin:0;border-bottom:1px solid #cfd8e6}
+#eh-agent .views {padding:0;margin:0;border:0;gap:26px}
+#eh-agent .views button {padding:11px 1px;border-bottom-width:2px;min-height:45px}
+#eh-agent .views span {font-size:12px;line-height:16px;min-width:20px;border-radius:6px;background:var(--tint);color:var(--brand)}
+#eh-agent #agent-health:not([hidden]) {margin:0}
+#eh-agent button.scan-link,#eh-agent button.text-action {color:var(--muted);background:transparent;border:0;padding:5px 0;font-size:12px;font-weight:500}
+#eh-agent button.scan-link svg {width:15px}
+#eh-agent button.scan-link.caution {color:#9b3a28}
+#eh-agent button.scan-link:hover,#eh-agent button.text-action:hover {color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+#eh-agent .agent-infoline {min-height:54px;gap:15px}
+#eh-agent .agent-status {font-size:12px;color:var(--muted)}
+#eh-agent .agent-counts {gap:0;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#eh-agent .agent-counts button {display:inline-block;min-height:36px;padding:0;background:none;border:0;color:var(--muted);font-weight:550}
+#eh-agent .agent-counts button+button {margin-left:18px}
+#eh-agent .agent-counts button[data-filter=late] {color:#a33627}
+#eh-agent .agent-counts button:is(:hover,[aria-pressed=true]) {text-decoration:underline;text-underline-offset:4px;color:var(--brand)}
+#eh-agent .agent-book {display:grid;grid-template-columns:clamp(320px,32%,406px) minmax(0,1fr);background:white;border:var(--rule);border-radius:13px;overflow:clip}
+#eh-agent .agent-queue {background:#fbfcfe;border-right:var(--rule)}
+#eh-agent .agent-filters {min-height:0;margin:0;padding:15px;gap:9px;background:#fff;border-bottom:var(--rule);border-radius:13px 0 0}
+#eh-agent label.agent-search {position:relative;flex:1;display:block;margin:0;padding:0}
+#eh-agent .agent-search svg {position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+#eh-agent .agent-filters :is(input,select) {padding:8px 10px;line-height:1.35;font-size:13px;min-height:38px;height:38px;background-color:#fff}
+#eh-agent .agent-filters select {width:44%;padding-right:4px}
+#eh-agent .agent-search input {padding-left:33px}
+#eh-agent #list {max-height:max(360px,calc(100dvh - 350px));overflow:auto}
+#eh-agent .owner-item {
+  display:grid;align-items:start;justify-content:stretch;grid-template-columns:35px minmax(0,1fr);gap:11px;
+  width:100%;padding:19px 16px;border:0;border-bottom:var(--rule);border-radius:0;
+  text-align:left;font-weight:400;color:var(--ink);background:transparent;
+}
+#eh-agent .owner-item:hover {background:#f2f6fc}
+#eh-agent .owner-item:focus-visible {outline-offset:-3px}
+#eh-agent .owner-item[aria-pressed=true] {background:#e9efff}
+#eh-agent .owner-monogram {width:35px;height:35px;display:grid;place-items:center;border-radius:50%;color:#435873;background:#e7edf5;font-size:12px;font-weight:650}
+#eh-agent .owner-item[aria-pressed=true] .owner-monogram {background:#3054bd;color:#fff}
+#eh-agent .owner-data {display:grid;gap:5px}
+#eh-agent .owner-line {flex-wrap:wrap;gap:3px 6px}
+#eh-agent .owner-line strong {font-size:15px;font-weight:650;letter-spacing:-.018em}
+#eh-agent .owner-time {font-size:12px;font-weight:550;color:var(--muted)}
+#eh-agent .owner-address {font-size:13px;color:#465873;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#eh-agent .owner-meta {flex-wrap:wrap;gap:3px 8px;color:var(--muted);font-size:12px;margin-top:4px}
+#eh-agent .owner-meta span:first-child {font-weight:600;color:#344665}
+#eh-agent .owner-meta span+span:before {content:"·";margin-right:8px}
+#eh-agent .agent-book.is-empty {display:block}
+#eh-agent .is-empty .agent-queue {border:none;background:#fff}
+#eh-agent .is-empty .agent-filters {max-width:460px;margin:auto;border:none;padding-bottom:0}
+#eh-agent .is-empty #detail {display:none}
+#eh-agent .agent-empty {display:grid;justify-items:center;gap:10px;padding:38px 20px 54px;text-align:center}
+#eh-agent .agent-empty svg {color:var(--muted);width:30px;height:30px}
+#eh-agent .agent-empty h3 {font-size:18px}
+#eh-agent .agent-empty p {max-width:46ch}
+#eh-agent .agent-empty button {margin-top:9px}
+#eh-agent .owner-back {display:none}
+#eh-agent .owner-heading {padding:21px var(--gutter) 19px}
+#eh-agent .owner-heading-top {gap:14px}
+#eh-agent #detail h2 {font-size:25px;font-weight:680;line-height:1.24;letter-spacing:-.03em}
+#eh-agent :is(.owner-heading-top,.agent-section-heading) a {gap:5px}
+#eh-agent :is(.owner-heading-top,.agent-section-heading) a svg {width:15px;height:15px}
+#eh-agent .owner-home {margin:4px 0 0;font-size:14px}
+#eh-agent .owner-facts {margin-top:10px;gap:6px 16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#eh-agent .owner-facts span {gap:5px}
+#eh-agent .owner-facts span:nth-child(3)::before {content:"·";margin-right:5px}
+#eh-agent .owner-facts span:nth-child(3) {margin-left:-6px}
+#eh-agent .owner-facts span:first-child {color:#344665;background:#edf1f7;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600}
+#eh-agent .owner-facts svg,#eh-agent .agent-task svg {height:15px;width:15px}
+#eh-agent .owner-plan {background:#f0f5ff;border-block:1px solid #dae4fa;padding:18px var(--gutter) 20px}
+#eh-agent .agent-section-heading {flex-wrap:wrap;gap:6px 14px}
+#eh-agent .agent-section-heading h3,#eh-agent .owner-decision h3 {font-size:15px;font-weight:650;letter-spacing:-.015em;line-height:1.45}
+#eh-agent .owner-plan h3 {color:#25499e}
+#eh-agent .owner-plan h3 svg {height:19px;width:19px}
+#eh-agent .agent-flags {font-size:12px;font-weight:600;color:#425879}
+#eh-agent .owner-plan p {margin-top:8px;color:#172a4a;font-size:15px;line-height:1.55;max-width:75ch}
+#eh-agent .owner-plan.restricted {background:#fff3ed;border-color:#f6dfce}
+#eh-agent .owner-plan.restricted h3,#eh-agent .late {color:#aa3528}
+#eh-agent .agent-actions {flex-wrap:wrap;margin-top:15px;gap:8px}
+#eh-agent .agent-actions:empty {display:none}
+#eh-agent .agent-actions button {min-height:38px;padding:9px 12px}
+#eh-agent .agent-actions button.text-action {font-size:13px;color:var(--brand);font-weight:600}
+#eh-agent .owner-plan small {display:block;margin-top:10px}
+#eh-agent :is(.owner-decision,.agent-tasks,.agent-history) {margin-inline:var(--gutter);padding-block:18px}
+#eh-agent .agent-tasks,#eh-agent .agent-history {border-top:var(--rule)}
+#eh-agent .agent-history p,#eh-agent .owner-decision p {margin-top:6px;max-width:75ch;color:#354863;font-size:14px;line-height:1.55;white-space:pre-wrap}
+#eh-agent .agent-warning {align-items:flex-start;color:#805011;line-height:1.55;font-size:13px;margin-top:9px}
+#eh-agent .agent-warning svg {margin-top:2px}
+#eh-agent .agent-section-heading h3 span {font-size:12px;color:var(--muted);font-weight:600;padding:1px 6px;border-radius:5px;background:#edf1f7}
+#eh-agent .agent-tasks {padding-bottom:8px}
+#eh-agent .agent-task {display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,19%) auto;align-items:center;gap:5px 18px;font-size:13px;line-height:1.5;padding-block:13px}
+#eh-agent .agent-task+.agent-task {border-top:1px solid #e8edf4}
+#eh-agent .agent-task strong {font-weight:550}
+#eh-agent .agent-task span {color:var(--muted);gap:5px}
+#eh-agent .agent-task time {font-size:12px;font-weight:550;text-align:right}
+#eh-agent .agent-history {padding-bottom:23px}
+#eh-agent .agent-inquiry {padding:0 var(--gutter) 20px}
+#eh-agent .agent-inquiry .agent-history {margin:18px 0 0}
+#eh-agent .agent-inquiry .recommend {margin:0}
+#eh-agent .agent-inquiry .recommend h3 {margin:0 0 4px;font-size:15px}
+#eh-agent .agent-inquiry .recommend p {color:#354863;font-size:14px}
+#eh-agent .agent-inquiry .actions {margin:16px 0 10px}
+#eh-agent .agent-dialog {display:grid;gap:16px}
+#eh-agent .draft-body {white-space:pre-wrap;color:#283a54;line-height:1.6}
+#eh-agent dialog {border:0;box-shadow:0 20px 68px #0e203853}
+#eh-agent .intro {margin:18px 0}
+#eh-agent .intro select {min-height:40px}
+#eh-agent .proposal .total {background:#20396c}
+#eh-agent .proposal .total :is(.eyebrow,p) {color:#e0eaff}
+#eh-agent .proposal .eyebrow {letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
+#eh-agent .proposal section {box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  #eh-agent .focused .owner-plan {animation:agent-reveal .2s cubic-bezier(.16,1,.3,1)}
+  @keyframes agent-reveal {from{background-color:#e1ebff}}
+}
+@container agent (max-width:1020px) {
+  #eh-agent :is(.owner-heading,.owner-plan,#detail) {--gutter:20px}
+  #eh-agent .agent-task {grid-template-columns:1fr auto}
+  #eh-agent .agent-task strong {grid-column:1/-1}
+  #eh-agent .agent-actions button {padding:8px 10px}
+  #eh-agent .agent-actions button:not(.primary) svg {display:none}
+  #eh-agent .owner-item {padding:16px 14px;gap:9px}
+  #eh-agent .owner-line strong {font-size:14px}
+  #eh-agent .agent-filters {padding:12px}
+  #eh-agent .agent-filters select {width:45%}
+  #eh-agent .agent-counts button+button {margin-left:14px}
+}
+@container agent (max-width:775px) {
+  #eh-agent .agent-book {display:block}
+  #eh-agent .agent-queue {border:none}
+  #eh-agent .agent-book:not(.focused) #detail,#eh-agent .focused .agent-queue {display:none}
+  #eh-agent .agent-book:not(.focused) .owner-item {background:white}
+  #eh-agent .agent-book:not(.focused) .owner-monogram {color:#435873;background:#e7edf5}
+  #eh-agent #list {max-height:none}
+  #eh-agent .owner-item:last-child {border-bottom:none}
+  #eh-agent .owner-back {display:flex;padding:0;min-height:42px;border:0;font-size:13px;color:var(--brand);margin-left:var(--gutter)}
+  #eh-agent .owner-heading {padding-top:3px}
+  #eh-agent.show-owner .agent-infoline {display:none}
+  #eh-agent.show-owner .agent-book {margin-top:14px}
+  #eh-agent .agent-tools {gap:12px}
+  #eh-agent .agent-title {gap:10px}
+  #eh-agent .parent-link {padding-right:10px}
+  #eh-agent .agent-actions button {min-height:44px}
+  #eh-agent .agent-filters :is(input,select) {font-size:16px;min-height:44px}
+  #eh-agent .agent-filters select {max-width:180px}
+  #eh-agent .owner-line strong {font-size:16px}
+  #eh-agent .owner-item {padding:18px 15px}
+  #eh-agent .agent-infoline {min-height:50px;gap:6px}
+  #eh-agent .agent-status {display:none}
+  #eh-agent .agent-status:has(button) {display:flex}
+  #eh-agent .owner-meta {font-size:13px}
+  #eh-agent .owner-address {font-size:14px}
+  #eh-agent .agent-tasks a {min-height:36px}
+  #eh-agent .agent-task {font-size:14px}
+  #eh-agent .agent-actions button:not(.primary) svg {display:block}
+  #eh-agent .proposal {grid-template-columns:1fr}
+}
+@container agent (max-width:620px) {
+  #eh-agent .agent-title h1 {font-size:23px}
+  #eh-agent .parent-link {border:0;padding:0}
+  #eh-agent .agent-top :is(button,a) {width:40px;height:40px;padding:0;justify-content:center}
+  #eh-agent .agent-top #evidence {border:1px solid #ccd6e4;border-radius:8px;background:#fff}
+  #eh-agent .agent-top :is(button,a) span {display:none}
+  #eh-agent .agent-top svg {width:19px;height:19px}
+  #eh-agent .agent-top .parent-link {width:28px;justify-content:start}
+  #eh-agent .agent-title {gap:4px}
+  #eh-agent .agent-tabs {display:block}
+  #eh-agent .views {justify-content:space-between;gap:4px}
+  #eh-agent .views button {gap:4px;font-size:13px}
+  #eh-agent .views button svg {display:none}
+  #eh-agent .views button span {font-size:11px;min-width:18px}
+  #eh-agent .agent-tools {gap:7px}
+  #eh-agent #agent-health:not([hidden]) {position:absolute;top:100%;left:0;margin-top:-29px}
+  #eh-agent .scan-link {min-height:32px}
+  #eh-agent #agent-health:has(.caution) {position:static}
+  #eh-agent .agent-counts button {font-size:12px;min-height:40px}
+  #eh-agent .agent-counts button+button {margin-left:11px}
+  #eh-agent .agent-counts {flex-wrap:wrap}
+  #eh-agent .agent-infoline:has(.agent-status button) {flex-wrap:wrap}
+  #eh-agent .agent-status button {font-size:12px;padding-inline:7px}
+  #eh-agent .agent-filters {gap:7px}
+  #eh-agent .agent-filters select {width:46%;padding-inline:6px}
+  #eh-agent .agent-filters {flex-wrap:wrap}
+  #eh-agent .agent-search {min-width:130px}
+  #eh-agent .owner-item {padding-inline:12px}
+  #eh-agent :is(.owner-heading,.owner-plan,#detail) {--gutter:16px}
+  #eh-agent #detail h2 {font-size:22px}
+  #eh-agent .owner-heading-top a {font-size:12px}
+  #eh-agent .owner-facts {font-size:12px;gap:8px 12px}
+  #eh-agent .owner-plan {padding-block:16px}
+  #eh-agent .owner-plan p {font-size:14px;line-height:1.55}
+  #eh-agent .agent-actions {display:grid;grid-template-columns:1fr 1fr}
+  #eh-agent .agent-actions .primary,#eh-agent .agent-actions button:only-child,#eh-agent .agent-actions .text-action {grid-column:1/-1}
+  #eh-agent .agent-actions button.text-action {min-height:32px;padding-block:3px}
+  #eh-agent .agent-actions button:not(.primary) svg {display:none}
+  #eh-agent .agent-actions button {padding-inline:5px}
+  #eh-agent .agent-task span {font-size:12px}
+  #eh-agent .agent-task {column-gap:8px}
+  #eh-agent .agent-task time {white-space:nowrap}
+  #eh-agent .agent-section-heading {row-gap:5px}
+  #eh-agent .agent-tasks {padding-top:9px}
+  #eh-agent .agent-history small {font-size:12px}
+  #eh-agent .agent-inquiry .actions {gap:8px}
+  #eh-agent .agent-inquiry button {width:100%}
+}
+@container agent (max-width:340px) {
+  #eh-agent .agent-filters select {width:100%;max-width:none}
+  #eh-agent .agent-counts {gap:0 10px}
+  #eh-agent .agent-counts button+button {margin:0}
+  #eh-agent .owner-item {grid-template-columns:1fr}
+  #eh-agent .owner-monogram {display:none}
+  #eh-agent .owner-meta {font-size:12px}
+  #eh-agent .agent-filters {padding:9px}
+}
+
+#eh-agent .owner-facts b {font-weight:600;color:#33445e}
+#eh-agent .agent-task time span {justify-content:end;color:var(--muted);font-weight:400;font-size:12px}
+#eh-agent .agent-tasks .agent-section-heading small {font-size:12px}
+#eh-agent .agent-task strong {font-weight:500}
+#eh-agent .agent-dialog :is(.quiet,.primary) {min-height:40px}
+#eh-agent .agent-dialog .quiet {min-width:44px}
+#eh-agent .agent-dialog h2 {font-size:19px}
+#eh-agent .agent-dialog .line {align-items:baseline}
+#eh-agent .proposal .ledger b {font-weight:500}
+#eh-agent .agent-tasks .agent-section-heading {margin-bottom:1px}
+@container agent (max-width:500px){
+  #eh-agent .owner-facts span:nth-child(3) {margin-left:0}
+  #eh-agent .owner-facts span:nth-child(3)::before {display:none}
+  #eh-agent .owner-facts span:nth-child(3) {flex-basis:100%}
+  #eh-agent .owner-facts span:nth-child(3)::before {content:"Source";display:inline}
+  #eh-agent .agent-tasks .agent-section-heading small {display:none}
+  #eh-agent .agent-tasks {padding-top:16px}
+  #eh-agent .agent-actions .text-action {justify-self:start}
+}
+
+#eh-agent .agent-next-due {display:none}
+@container agent (max-width:775px) {
+  #eh-agent .agent-next-due {display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;margin-top:11px;font-size:12px;line-height:1.5;color:#405371}
+  #eh-agent .agent-next-due svg {width:15px;height:15px}
+  #eh-agent .agent-next-due time {font-weight:600;margin-left:auto}
+}
+@container agent (max-width:340px) {
+  #eh-agent .agent-next-due {display:grid;grid-template-columns:auto 1fr;gap:2px 6px}
+  #eh-agent .agent-next-due time {grid-column:2;margin-left:0}
+}

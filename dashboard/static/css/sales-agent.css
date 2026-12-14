@@ -1,0 +1,149 @@
+/* Scoped to the agent so the caller CRM keeps its own styles. */
+#eh-agent {
+  --ink:#18243b;--muted:#52627b;--line:#dce3ed;--brand:#3052ba;--tint:#edf2ff;
+  color:var(--ink);font-size:14px;line-height:1.5;max-width:1380px;margin:auto;scroll-margin-top:75px;
+}
+#eh-agent * {box-sizing:border-box;min-width:0}
+#eh-agent [hidden] {display:none!important}
+#eh-agent :is(h1,h2,h3,p) {margin:0;color:inherit;font-family:inherit;line-height:1.4;overflow-wrap:anywhere}
+#eh-agent h1 {font-size:28px;letter-spacing:-.85px;font-weight:680;line-height:1.2}
+#eh-agent h2 {font-size:21px;font-weight:660;letter-spacing:-.5px}
+#eh-agent h3 {font-size:15px;letter-spacing:-.1px;font-weight:650}
+#eh-agent p {color:var(--muted);line-height:1.6}
+#eh-agent small {color:var(--muted);font-size:12px}
+#eh-agent a {color:var(--brand);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+#eh-agent a:hover {text-decoration:underline}
+#eh-agent svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#eh-agent :is(button,input,textarea,select) {font:inherit;color:var(--ink);background:white;border:1px solid #ccd6e4;box-shadow:none;border-radius:8px;margin:0;line-height:1.45;min-height:40px;padding:9px 12px;width:auto;max-width:100%;height:auto}
+#eh-agent :is(input,textarea,select) {font-weight:400;display:block;width:100%;font-size:14px}
+#eh-agent select {appearance:auto;cursor:pointer;padding-right:5px}
+#eh-agent input:read-only {background:#edf2f0}
+#eh-agent label {line-height:1.5;color:#415473;display:grid;gap:5px;font-size:12px;font-weight:600;margin:0}
+#eh-agent :focus-visible {outline:3px solid #4671dc;outline-offset:2px}
+#eh-agent button {font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:7px;align-items:center;justify-content:center;transition:background .12s}
+#eh-agent button:hover {background:#f3f6fe}
+#eh-agent button.primary {color:white;background:var(--brand);border-color:var(--brand)}
+#eh-agent button.primary:hover {background:#24429a}
+#eh-agent button:disabled {opacity:.55;cursor:default}
+#eh-agent :is(.mast,.line,.intro,.actions,.toolbox,.views,.chips,.filters,.sandbox,.due) {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#eh-agent :is(.actions,.chips,.toolbox,.views,.due) {justify-content:flex-start;flex-wrap:wrap}
+#eh-agent .sandbox {background:#edf1fa;color:#465a83;border:1px solid #dbe3f2;padding:7px 14px;font-size:12px;border-radius:9px;flex-wrap:wrap;gap:4px}
+#eh-agent .sandbox button,#eh-agent .quiet {background:transparent;color:inherit;border:0;min-height:28px;padding:0;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#eh-agent .mast {margin:18px 0 8px}
+#eh-agent .toolbox {gap:17px}
+#eh-agent .eyebrow {font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--brand);text-transform:uppercase;margin-bottom:5px;overflow-wrap:anywhere}
+#eh-agent .views {gap:24px;border-bottom:1px solid #d4ddd9}
+#eh-agent .views button {color:var(--muted);border:0;border-bottom:3px solid transparent;background:none;padding:13px 1px;border-radius:0;font-size:14px;margin-bottom:-1px}
+#eh-agent .views button[aria-current],#eh-agent .views button:hover {border-color:var(--brand);color:var(--brand)}
+#eh-agent .views span {background:#e6ebee;border-radius:6px;min-width:22px;padding:2px 5px;font-size:11px}
+#eh-agent .views button[aria-current] span {color:white;background:var(--brand)}
+#eh-agent .intro {margin:16px 0 12px;align-items:flex-end}
+#eh-agent .intro p {margin-top:3px;font-size:13px}
+#eh-agent .intro select {max-width:280px}
+#eh-agent .split {display:grid;grid-template-columns:minmax(320px, 37%) minmax(0,1fr);gap:18px;align-items:start}
+#eh-agent .split section,#eh-agent dialog {background:white;border:1px solid var(--line);border-radius:14px;padding:25px;box-shadow:0 2px 5px #17362c06;overflow-wrap:anywhere}
+#eh-agent .split .roster {padding:0;overflow:hidden}
+#eh-agent .filters {padding:14px;gap:8px}
+#eh-agent .filters :is(select,input) {min-height:36px;font-size:13px;padding:7px 8px}
+#eh-agent .filters select {width:46%}
+#eh-agent .search {position:relative;flex:1}
+#eh-agent .search svg {position:absolute;top:10px;left:9px;color:#71837e}
+#eh-agent .search input {padding-left:31px}
+#eh-agent #list {max-height:73vh;overflow:auto}
+#eh-agent .row {border:0;border-radius:0;border-top:1px solid #e6ebe9;padding:17px 20px;display:grid;text-align:left;width:100%;justify-content:stretch;font-weight:400;font-size:14px;gap:4px}
+#eh-agent .row[aria-pressed=true] {background:var(--tint);box-shadow:inset 4px 0 var(--brand)}
+#eh-agent .row strong {font-size:15px;font-weight:650}
+#eh-agent .row .place {font-size:13px;color:var(--muted);margin-bottom:5px}
+#eh-agent .line small {text-align:right;flex-shrink:0}
+#eh-agent .start {align-items:flex-start}
+#eh-agent #detail h2 {font-size:26px;letter-spacing:-.8px}
+#eh-agent .chips {gap:6px;margin:14px 0}
+#eh-agent .chip {display:inline-block;background:#e8f1ec;color:#275f4f;font-weight:600;font-size:11.5px;line-height:1.4;padding:4px 8px;border-radius:6px}
+#eh-agent .gold {color:#855313;background:#fff1d5}
+#eh-agent .red,#eh-agent .error,#eh-agent #notice.error {color:#9b3a28;background:#fff0e9}
+#eh-agent .late {color:#a33627}
+#eh-agent .message {margin:20px 0 22px;padding:18px;background:#f5f7fa;border-radius:10px;color:#324256}
+#eh-agent .message strong {font-weight:600;font-size:13px}
+#eh-agent .message p {white-space:pre-wrap;color:#253747;font-size:15px;margin-top:8px}
+#eh-agent .recommend {margin-bottom:22px}
+#eh-agent .recommend h3 {margin:18px 0 3px;font-size:13px}
+#eh-agent .recommend p {font-size:15px;color:#3e5851}
+#eh-agent .due {align-items:flex-start;flex-wrap:nowrap;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)}
+#eh-agent .due strong {font-weight:600;color:var(--ink)}
+#eh-agent .due svg {margin-top:2px}
+#eh-agent .actions {margin:20px 0 6px}
+#eh-agent .back {display:none}
+#eh-agent .match {margin-top:12px}
+#eh-agent .match button {margin-left:10px}
+#eh-agent .empty {text-align:center;padding:40px 16px}
+#eh-agent #notice,#eh-agent .error {padding:12px;border-radius:9px;margin-top:12px}
+#eh-agent #notice {background:#e1f1e8;color:#215443}
+#eh-agent dialog {margin:auto;width:min(92vw,470px);max-height:90dvh;overflow:auto;box-shadow:0 18px 80px #0d292e27}
+#eh-agent dialog::backdrop {background:#10232170}
+#eh-agent #edit,#eh-agent #receipt,#eh-agent fieldset {border:none;display:grid;padding:0;gap:15px;margin:0}
+#eh-agent .proposal {grid-template-columns:minmax(345px,42%) 1fr}
+#eh-agent .inputs h3 {margin-bottom:14px}
+#eh-agent .pair {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#eh-agent textarea {resize:vertical}
+#eh-agent #prepare {margin-top:16px;width:100%}
+#eh-agent .total {margin:18px 0;padding:18px;background:#163f36;color:white;border-radius:11px}
+#eh-agent .total .eyebrow,#eh-agent .total p {color:#d9ebe2}
+#eh-agent .total strong {display:block;font-size:30px;font-weight:600;letter-spacing:-1px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+#eh-agent .ledger {font-variant-numeric:tabular-nums}
+#eh-agent .ledger .line {padding:5px 0;color:var(--muted);font-size:13px}
+#eh-agent .ledger b {color:var(--ink);font-weight:550}
+#eh-agent .proof {margin:14px 0;background:var(--tint);border-radius:8px;padding:12px;font-size:13px}
+#eh-agent summary {cursor:pointer;font-weight:600;padding:14px 0}
+#eh-agent details {border-top:1px solid var(--line);padding:0;margin:0}
+#eh-agent details p {margin-bottom:10px}
+#eh-agent .approval {margin:14px 0;font-size:13px}
+@media(max-width:1120px){
+  #eh-agent .split section:not(.roster) {padding:18px}
+  #eh-agent .split {gap:12px}
+}
+@media(max-width:820px){
+  #eh-agent .split {grid-template-columns:1fr}
+  #eh-agent .split:not(.focused) #detail,#eh-agent .focused .roster {display:none}
+  #eh-agent .back {display:inline-flex;margin-bottom:18px}
+  #eh-agent #list {max-height:none}
+  #eh-agent .row[aria-pressed=true] {background:white;box-shadow:none}
+  #eh-agent .intro {align-items:flex-start;flex-direction:column;gap:4px}
+  #eh-agent :is(select,input,textarea),#eh-agent .filters :is(input,select) {font-size:16px}
+  #eh-agent .filters select {width:48%}
+  #eh-agent .search svg {top:12px}
+  #eh-agent button {min-height:44px}
+}
+@media(max-width:550px){
+  #eh-agent .views {gap:0;justify-content:space-between}
+  #eh-agent .views button {font-size:13px;gap:5px}
+  #eh-agent .views button svg {display:none}
+  #eh-agent .toolbox {gap:9px;flex-wrap:nowrap}
+  #eh-agent .toolbox button {padding:9px}
+  #eh-agent .toolbox svg {display:none}
+  #eh-agent .mast {margin:19px 0 10px;flex-wrap:wrap}
+  #eh-agent h1 {font-size:25px}
+  #eh-agent .intro {margin:17px 0 12px}
+  #eh-agent .intro p {font-size:12px}
+  #eh-agent .line {flex-wrap:wrap;gap:5px}
+  #eh-agent .eyebrow {font-size:10px}
+  #eh-agent .actions button {width:100%}
+  #eh-agent .total strong {font-size:27px}
+  #eh-agent .message {padding:14px}
+  #eh-agent .sandbox {font-size:11px}
+}
+
+#eh-agent .scan {font-size:12px;margin:-4px 0 12px}
+@media(min-width:821px) and (max-width:999px){
+  #eh-agent .split {grid-template-columns:265px 1fr}
+  #eh-agent .proposal {grid-template-columns:1fr}
+  #eh-agent .filters {padding:10px}
+  #eh-agent .row {padding:14px}
+  #eh-agent .message {padding:13px}
+  #eh-agent .line {flex-wrap:wrap}
+}
+#eh-agent .sheet {display:inline-block;margin:8px 16px 8px 0}
+
+#eh-agent #agent-health:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem 1rem; justify-content:space-between; margin:0 0 .85rem; font-size:.855rem; line-height:1.55 }
+#eh-agent .draft { border-top:1px solid #d8e1dd; margin-top:1rem; padding:.9rem 0 .2rem }
+#eh-agent .draft summary { cursor:pointer; font-weight:650; color:#24429a }
+#eh-agent .draft p { white-space:pre-line; margin:.75rem 0; line-height:1.55; overflow-wrap:anywhere }

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Sales agent · Enchanted Havens{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales-agent.css', v='manager-1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sales-agent-desk.css', v='desk-1') }}">
+<meta name="sales-csrf" content="{{ sales_csrf }}">
+{% endblock %}
+{% block content %}
+<div id="eh-agent" class="agent-workspace">
+  {% if config.get('SALES_LOCAL_PREVIEW') %}
+  <form action="/preview/role" method="post" class="sandbox" data-mobile-enhancements="off">
+    <input type="hidden" name="csrf" value="{{ sales_csrf }}">
+    <span><b>Local preview</b> &nbsp; Sample owners · No live connections or sending</span>
+    <button type="submit" id="role" title="Switch preview role">Switch role</button>
+  </form>
+  {% endif %}
+  <div class="agent-top">
+    <div class="agent-title"><a href="/sales/" class="parent-link" aria-label="Back to Owner sales">Owner sales</a><h1>Sales agent</h1></div>
+    <div class="agent-tools">
+      <a id="evidence" href="/sales/agent/review" hidden>Evidence &amp; fee review</a>
+      <button type="button" data-do="refresh" id="refresh" aria-label="Refresh sales data">Refresh</button>
+    </div>
+  </div>
+  <div class="agent-tabs">
+    <nav class="views" aria-label="Sales agent" id="views"></nav>
+    <div id="agent-health" hidden></div>
+  </div>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <div id="desk" aria-busy="true">Loading owner conversations…</div>
+  <dialog id="editor" aria-labelledby="dialog-title"><div id="modal-inner"></div></dialog>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='js/sales-agent.js', v='desk-1') }}" defer></script>{% endblock %}

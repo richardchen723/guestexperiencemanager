@@ -50,6 +50,7 @@ class QueryMixin:
             "source_name": source.name, "source_kind": source.kind,
             "properties": [{**record(prop, "id version name address market property_type bedrooms bathrooms amenities rental_status listing_id"),
                              **record(link, "rental_revenue management_revenue disposition")} for prop, link in props],
+            "next_task": self.task_dict(cached["earliest"]) if cached and cached["earliest"] else None,
             "primary_task": self.task_dict(primary) if primary else None,
             "overdue": bool(primary and primary.due_at < self.now and deal.outcome == "open"),
             "missing_action": deal.outcome == "open" and not primary,
@@ -71,14 +72,19 @@ class QueryMixin:
             contacts[deal_id].append(contact)
         for prop, scope in self.db.execute(select(Property, DealProperty).join(DealProperty, Property.id == DealProperty.property_id).where(DealProperty.deal_id.in_(ids))):
             properties[scope.deal_id].append((prop, scope))
-        tasks = {t.deal_id: t for t in self.db.scalars(select(Task).where(Task.deal_id.in_(ids), Task.status == "open", Task.is_primary.is_(True)))}
+        tasks, earliest = {}, {}
+        for task in self.db.scalars(select(Task).where(Task.deal_id.in_(ids), Task.status == "open")
+                                    .order_by(Task.due_at, Task.id)):
+            earliest.setdefault(task.deal_id, task)
+            if task.is_primary:
+                tasks[task.deal_id] = task
         accounts = {a.id: a for a in self.db.scalars(select(Account).where(Account.id.in_({d.account_id for d in deals if d.account_id})))}
         sources = {s.id: s for s in self.db.scalars(select(Source).where(Source.id.in_({d.source_id for d in deals})))}
         agreements = {a.deal_id: a for a in self.db.scalars(select(Agreement).where(Agreement.deal_id.in_(ids)))}
         handoffs = {h.agreement_id: h for h in self.db.scalars(select(Handoff).where(Handoff.agreement_id.in_([a.id for a in agreements.values()])))}
         latest = select(func.max(StageHistory.id)).where(StageHistory.deal_id.in_(ids)).group_by(StageHistory.deal_id)
         stages = {h.deal_id: h.entered_at for h in self.db.scalars(select(StageHistory).where(StageHistory.id.in_(latest)))}
-        self._summary_cache = {d.id: {"props": properties[d.id], "contacts": contacts[d.id], "primary": tasks.get(d.id), "account": accounts.get(d.account_id),
+        self._summary_cache = {d.id: {"props": properties[d.id], "contacts": contacts[d.id], "primary": tasks.get(d.id), "earliest": earliest.get(d.id), "account": accounts.get(d.account_id),
             "source": sources[d.source_id], "agreement": agreements.get(d.id), "handoff": handoffs.get(agreements[d.id].id) if d.id in agreements else None,
             "last_stage": stages.get(d.id)} for d in deals}
         try: return [self.summary(d) for d in deals]

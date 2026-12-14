@@ -274,18 +274,16 @@
     const report = state.view === "reports";
     const f = report ? state.reportFilters : state.filters;
     const active = document.activeElement, focusId = active?.id, cursor = active?.selectionStart;
-    const expanded = $("#sales-view-options")?.open ?? !!(f.created_from || f.created_to);
+    const expanded = $("#sales-view-options")?.open || Boolean(f.created_from || f.created_to);
     $("#sales-filters").hidden = !["leads", "reports"].includes(state.view);
     $(".sales-heading").hidden = state.view === "detail";
-    $("#sales-heading-actions").hidden = state.view !== "leads";
-    const headings = {leads:["Owner sales","Manage owners, conversations and follow-ups."],tasks:["Tasks & appointments","Plan follow-ups across the sales team."],reports:["Sales reports","Review lead capture and sales activity over time."],settings:["Sales settings","Manage scheduling rules and lead sources."]};
-    if (headings[state.view]) { $("#sales-workspace-title").textContent = headings[state.view][0]; $("#sales-workspace-description").textContent = headings[state.view][1]; }
+    root.dataset.screen=state.view;
     if ($("#sales-filters").hidden) return;
     const salesperson = `<label class="sales-field"><span>Salesperson</span><select aria-label="Salesperson" id="sales-filter-person" data-filter="assigned_user_id">${options([["","All salespeople"],["unassigned","Unassigned"],...state.boot.users.map(u=>[u.id,u.name])],f.assigned_user_id)}</select></label>`;
     const dates = `<label class="sales-field"><span>${report ? "Period start" : "Added from"}</span><input aria-label="${report ? "Period start" : "Added from"}" type="date" id="sales-filter-from" data-filter="created_from" value="${esc(f.created_from || "")}"></label><label class="sales-field"><span>${report ? "Period end" : "Added through"}</span><input aria-label="${report ? "Period end" : "Added through"}" type="date" id="sales-filter-to" data-filter="created_to" value="${esc(f.created_to || "")}"></label>`;
     $("#sales-filters").innerHTML = report ?
-      `<div class="sales-report-filters"><label class="sales-field"><span>Reporting period</span><select aria-label="Reporting period" id="sales-report-period">${options([["month","This month"],["last_month","Last month"],["all","All time"],["custom","Custom dates"]],state.reportPeriod)}</select></label>${dates}${salesperson}</div>` :
-      `<div class="sales-filterbar"><label class="sales-field sales-search-field"><span>Search leads</span><input aria-label="Search leads" id="sales-search" type="search" placeholder="Name, phone, email or address" value="${esc(f.search || "")}"></label>${salesperson}<label class="sales-field"><span>Lead status</span><select aria-label="Lead status" id="sales-filter-status" data-filter="lead_status">${options([["","All statuses"],...statusOptions(),["won","Won / signed (existing)"]],f.lead_status)}</select></label>${btn("clear-filters","Clear filters","","link")}</div><div class="sales-toolbar"><details id="sales-view-options" class="sales-view-options" ${expanded ? "open" : ""}><summary>More filters & saved view${f.created_from || f.created_to ? " · Date filter active" : ""}</summary><div class="sales-filter-options">${dates}<div class="sales-actions">${btn("save-view","Save view")}${btn("load-view","Load saved view")}</div></div></details>${state.boot.can_export ? btn("export","Export leads CSV") : ""}</div>`;
+      `<div class="sales-report-filters ${state.reportPeriod==="custom"?"":"ws-compact-filters"}"><label class="sales-field"><span>Reporting period</span><select aria-label="Reporting period" id="sales-report-period">${options([["month","This month"],["last_month","Last month"],["all","All time"],["custom","Custom dates"]],state.reportPeriod)}</select></label>${state.reportPeriod==="custom"?dates:""}${salesperson}</div>` :
+      `${f.outcome==="open"?'<div class="ws-scope">Open pipeline · <button class="link" data-action="clear-filters">Show all leads</button></div>':""}<div class="sales-filterbar"><label class="sales-field sales-search-field"><span>Search leads</span><input aria-label="Search leads" id="sales-search" type="search" placeholder="Name, address, phone or email" value="${esc(f.search || "")}"></label>${salesperson}<label class="sales-field"><span>Lead status</span><select aria-label="Lead status" id="sales-filter-status" data-filter="lead_status">${options([["","All statuses"],...statusOptions(),["won","Won / signed"]],f.lead_status)}</select></label>${btn("clear-filters","Clear filters","","link")}</div><div class="sales-toolbar"><details id="sales-view-options" class="sales-view-options" ${expanded ? "open" : ""}><summary>More filters & saved views${f.created_from || f.created_to ? " · Date filter active" : ""}</summary><div class="sales-filter-options">${dates}<div class="sales-actions">${btn("save-view","Save view")}${btn("load-view","Load saved view")}</div></div></details><div class="sales-actions">${btn("import","Import CSV","","link")}${state.boot.can_export ? btn("export","Export CSV","","link") : ""}</div></div>`;
     if (focusId) { const el = $("#"+focusId); if (el) {el.focus(); if (cursor != null && el.type === "search") el.setSelectionRange(cursor,cursor);} }
   }
   async function refreshBootstrap() {
@@ -308,7 +306,12 @@
       const dates=state.view === "reports" ? state.reportFilters : state.filters;
       if (["leads", "reports"].includes(state.view) && dates.created_from && dates.created_to && dates.created_from > dates.created_to) throw Error("The end date must be on or after the start date.");
       let html;
-      if (state.view === "leads") {
+      if (state.view === "today") {
+        const desk=await api("agent/overview");
+        if(ticket!==state.request)return;
+        state.overview=desk;
+        html=showToday(desk);
+      } else if (state.view === "leads") {
         const result = await api("leads?" + query({ page: state.page }));
         if (ticket !== state.request) return;
         state.visitedIds.clear();
@@ -320,9 +323,9 @@
         html = pipeline(result);
       } else if (state.view === "reports") {
         const [simple, legacy] = await Promise.all([api("caller-report?" + new URLSearchParams(state.reportFilters)), api("reports?" + new URLSearchParams(state.reportFilters))]);
-        html = callerReports(simple,legacy);
+        html = overviewReports(simple,legacy);
       } else if (state.view === "tasks") {
-        html = await calendarView();
+        html = await taskAgenda();
       } else if (state.view === "settings") {
         html = settingsView();
       } else {
@@ -348,9 +351,244 @@
   function leadCard(d) {
     return `<article class="sales-card"><h3><a href="/sales/leads/${d.id}" data-deal="${d.id}">${esc(d.owner_name)}</a></h3>${pair("Phone number",d.contact_summary.map(c=>c.phone).filter(Boolean).join(" · "))}${pair("Email address",d.contact_summary.map(c=>c.email).filter(Boolean).join(" · "))}${pair("Property address",d.properties.map(p=>p.address).filter(Boolean).join(" · "))}${pair("Salesperson",d.assigned_name)}<dl class="sales-pair"><dt>Lead status</dt><dd>${statusBadge(d)}</dd></dl></article>`;
   }
-  function leadList(r) {
-    return `<div class="sales-toolbar"><span>${r.total} ${r.total === 1 ? "lead" : "leads"}</span><select aria-label="Sort leads" data-filter="sort">${options([["created","Newest added"],["updated","Recently updated"],["owner","Owner name (A–Z)"]], state.filters.sort || "created")}</select></div>${r.total ? `<div class="sales-table-wrap leads-table"><table><thead><tr><th>Owner's name</th><th>Phone number</th><th>Email address</th><th>Property address</th><th>Salesperson</th><th>Lead status</th></tr></thead><tbody>${r.deals.map(d=>`<tr><td><a href="/sales/leads/${d.id}" data-deal="${d.id}"><strong>${esc(d.owner_name)}</strong></a></td><td>${contactValues(d,"phone")}</td><td>${contactValues(d,"email")}</td><td>${d.properties.map(p=>p.address).filter(Boolean).map(esc).join("<br>") || "—"}</td><td>${esc(d.assigned_name)}</td><td>${statusBadge(d)}</td></tr>`).join("")}</tbody></table></div><div class="sales-mobile-cards">${r.deals.map(leadCard).join("")}</div>` : `<div class="sales-empty"><p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? "No leads match these filters." : "No leads yet. Create a lead or import a CSV to get started."}</p>${Object.keys(state.filters).some(k=>k !== "sort" && state.filters[k]) ? btn("clear-filters","Clear filters") : ""}</div>`}${pager(r.page,r.total,r.page_size)}`;
+
+  const symbols = {
+    today:"M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2v2H8z",
+    people:"M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6",
+    tasks:"m2 7 2 2 4-5m-6 12 2 2 4-5M12 7h10M12 16h10",
+    report:"M4 20V9m8 11V3m8 17v-7",
+    settings:"M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+    agent:"m9.5 3 2.4 7.1L19 12.5l-7.1 2.4L9.5 22l-2.4-7.1L0 12.5l7.1-2.4zM19 2v6m-3-3h6",
+    plus:"M12 4v16M4 12h16", go:"m9 6 6 6-6 6", arrow:"M4 12h16m-6-6 6 6-6 6",
+    clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2",
+    inbox:"M3 12 6 4h12l3 8v8H3z M3 12h5l2 3h4l2-3h5",
+    file:"M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 4h4",
+    reply:"m9 5-7 6 7 6v-4c6 0 10 1 13 6 0-7-4-11-13-11z",
+    update:"M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5",
+    check:"m4 12 5 5L20 6", user:"M20 21a8 8 0 0 0-16 0 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+    search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+  };
+  const glyph = key => `<svg class="ws-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[key]}"/></svg>`;
+  $$("[data-symbol]").forEach(el=>el.outerHTML=glyph(el.dataset.symbol));
+  const hasAgent = Boolean($('[data-view=today]'));
+  const startView = hasAgent ? "today" : "leads";
+  const viewPath = view => view===startView ? "/sales/" : "/sales/?view="+view;
+  const pickView = name => ["leads","tasks","reports",...(hasAgent?["today"]:[]),...(state.boot.can_manage?["settings"]:[])].includes(name)?name:startView;
+  const rep = id => state.boot.users.find(u=>u.id===id)?.name || (id ? "Former teammate":"Unassigned");
+  const clean = s => /^(?:n\/a|null|none|unknown|-+)$/i.test((s||"").trim()) ? "" : s;
+  const initials = name => esc(name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(n=>n[0]).join("").toUpperCase());
+  const person = (id,full=true) => `<span class="ws-person"><b aria-hidden="true" class="ws-avatar tone-${Number(id||0)%4}">${id?initials(rep(id)):glyph("user")}</b>${full?esc(rep(id)):""}</span>`;
+  const briefDate = (stamp, full=false) => new Intl.DateTimeFormat("en-US",{
+    timeZone:state.boot.settings.timezone,month:full?"long":"short", day:"numeric",
+    ...(full?{weekday:"long"}:{})}).format(new Date(stamp));
+  const dueLabel = (value,now) => {
+    const day=inputDate(value).slice(0,10), local=inputDate(now).slice(0,10);
+    const gap = Math.round((Date.parse(day)-Date.parse(local))/86400000);
+    if (Date.parse(value)<Date.parse(now)) return gap<0?`${-gap}d overdue`:"Overdue";
+    return gap===0?"Today":gap===1?"Tomorrow":briefDate(value);
+  };
+  const goAgent=(section,id,label,cls="ws-route")=>`<a class="${cls}" href="/sales/agent#${section}${id?"/"+id:""}">${label} ${glyph("arrow")}</a>`;
+  const visitLead=(r,label="Open lead")=>`<a class="ws-route" data-deal="${r.id}" href="/sales/leads/${r.id}">${esc(label)} ${glyph("arrow")}</a>`;
+  const quickTask=(r,t)=>`<div class="ws-inline">${btn("quick",glyph("check")+"Complete",`data-lead="${r.id}" data-id="${t.id}" data-version="${t.version}" data-method="complete-task"`)}${btn("quick","Reschedule",`data-lead="${r.id}" data-id="${t.id}" data-version="${t.version}" data-method="reschedule"`)}</div>`;
+  const work={filter:"all",person:"",queue:"all",agendaPage:1,days:"list",max:12};
+  const workload = overview => {
+    const items=[];
+    const todayKey=inputDate(overview.now).slice(0,10);
+    for (const r of overview.rows) {
+      const push=(kind,title,assignee,due,task)=>items.push({r,kind,title,assignee,due,task});
+      const held=r.rank===7;
+      if(held) push("hold","Check contact restrictions",r.seller,null);
+      else {
+        if(r.inbound) push("reply",r.name,r.seller,r.inbound);
+        if(r.approval) push("price","Review "+r.name+"’s estimate","manager",null);
+      }
+      for(const task of r.open_tasks) {
+        if(task.overdue || inputDate(task.due_at).slice(0,10)===todayKey)
+          push(task.overdue?"late":"today",task.title,task.assigned_user_id,task.due_at,task);
+      }
+      if(!held && !r.seller) push("assign","Assign a salesperson",null,null);
+      else if(!held && !r.open_tasks.length && !r.approval && !r.inbound)
+        push("plan","Set the next follow-up",r.seller,null);
+    }
+    // Surface one of each time-sensitive action before a single category fills the screen.
+    // Restrictions stay first. The rest retain their order within each category.
+    const order=["hold","reply","late","price","today","assign","plan"];
+    items.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind) ||
+      (Date.parse(a.due)||0)-(Date.parse(b.due)||0) || a.r.id-b.r.id);
+    const seen=new Set(), first=[], remaining=[];
+    for (const item of items) {
+      if(item.kind==="hold" || (["reply","late","price"].includes(item.kind) && !seen.has(item.kind))){
+        first.push(item);
+        seen.add(item.kind);
+      } else remaining.push(item);
+    }
+    return first.concat(remaining);
+  };
+  function workRow(item,now){
+    const {r,kind,title,assignee,due,task}=item;
+    const label={reply:"Reply needed",price:"Pricing review",late:"Overdue",today:"Today",plan:"No next step",hold:"On hold",assign:"Unassigned"}[kind];
+    const owner=assignee==="manager"?"Management":rep(assignee);
+    const isTask=Boolean(task);
+    const urgency=isTask?dueLabel(due,now):label;
+    const context=clean(r.homes[0]) || r.source;
+    const quote=r.pricing;
+    const elapsed=due?Math.max(0,Math.floor((Date.parse(now)-Date.parse(due))/3600000)):0;
+    const waiting="Waiting "+(elapsed<1?"<1h":elapsed>=24?Math.floor(elapsed/24)+"d":elapsed+"h");
+    const line=kind==="price" && quote ? [quote.plan, quote.fee!=null?Number(quote.fee)+"% fee":null,
+      quote.exception?"Exception requested":"v"+quote.version,context].filter(Boolean).join(" · ") :
+      kind==="reply" ? r.reason : isTask ? [r.name, "Due "+briefDate(due)].join(" · "):[r.name,context].filter(Boolean).join(" · ");
+    const when=due?briefDate(due)+(kind==="today"?" · "+new Date(due).toLocaleTimeString("en-US",{timeZone:state.boot.settings.timezone,hour:"numeric",minute:"2-digit"}):""):"";
+    const agentAction=r.rank===7?"":kind==="price" && r.seller?goAgent("proposals",r.id,"Review proposal"):
+      goAgent("today",r.id,kind==="reply"?"Review draft":"Sales agent");
+    return `<details class="ws-job" data-kind="${kind}">
+      <summary>
+        <span class="ws-flag ${kind}">${glyph(({price:"file",reply:"reply",today:"today",assign:"user",plan:"tasks"})[kind]||"clock")}</span>
+        <span class="ws-subject"><strong>${esc(title)}</strong><span>${esc(line)}</span></span>
+        <span class="ws-due ${kind}" title="${esc(due?date(due):label)}"><b>${esc(kind==="reply"?waiting:urgency)}${kind==="today"?" · "+esc(when.split(" · ").pop()):""}</b><small>${esc(owner)}</small></span>${glyph("go")}
+      </summary>
+      <div class="ws-unfold">
+        <div class="ws-context">${person(r.seller)}<span>Lead salesperson</span></div>
+        <p class="ws-last">${esc(context)} · ${esc(r.stage)}</p>
+        <p><strong>${r.rank===7?"Restriction":r.step===title?"Decision to clarify":"Next step"}</strong> ${esc(r.step===title?r.reason:r.step)}</p>
+        ${r.issue?`<p>${esc(r.issue)}</p>`:""}
+        ${r.latest?`<p class="ws-history"><strong>${r.direction==="reviewed"?"Reviewed correspondence":r.direction==="inbound"?"Owner message":r.direction==="outbound"?"Team reply":"CRM context"}${r.occurred?" · "+briefDate(r.occurred):""}</strong> ${esc(r.latest)}</p>`:""}
+        ${isTask?`<p>Assigned to <strong>${esc(owner)}</strong> · ${esc(date(due))}</p>`:""}
+        <div class="ws-out">${isTask?quickTask(r,task):""}${visitLead(r)}${agentAction}</div>
+      </div>
+    </details>`;
   }
+  function pipelineSummary(data) {
+    const rows=data.rows;
+    const count=key=>rows.filter(r=>r.status===key).length;
+    const stage=(key,label)=>`<button class="ws-stage ${key}" data-action="stage" data-value="${key}">
+      <span>${label}</span><b>${count(key)}</b>${glyph("go")}
+      <span class="ws-track"><i style="width:${rows.length?count(key)*100/rows.length:0}%"></i></span></button>`;
+    const stalled=rows.filter(r=>r.flags.includes("Stalled")).length;
+    return `<section class="ws-paper ws-pipeline">
+      <div class="ws-head"><h2>Open pipeline</h2>${btn("stage","View leads "+glyph("arrow"),'data-value=""',"link")}</div>
+      <div class="ws-active"><strong>${rows.length}</strong> open ${rows.length===1?"lead":"leads"}</div>
+      ${[["new","New"],["contacted","Contacted"],["qualified","Qualified"]].map(a=>stage(...a)).join("")}
+      ${stalled?`<button data-action="focus-stalled" class="ws-stall">${glyph("clock")}${stalled} stalled for 7+ days ${glyph("go")}</button>`:""}
+    </section>`;
+  }
+  function showToday(data){
+    const all=workload(data);
+    const responsible=itm=> !work.person || String(itm.assignee??"unassigned")===work.person;
+    const items=all.filter(responsible);
+    const kinds={all:"All",late:"Overdue",reply:"Replies",price:"Pricing",today:"Due today",stalled:"Stalled"};
+    const match=(item,k)=>k==="all" || (k==="stalled"?item.r.flags.includes("Stalled"):k===item.kind);
+    const selected=items.filter(i=>match(i,work.filter));
+    const teams=state.boot.users.map(u=>[String(u.id),u.name]);
+    if(all.some(i=>i.assignee==="manager")) teams.push(["manager","Management"]);
+    if(all.some(i=>!i.assignee))teams.push(["unassigned","Unassigned"]);
+    const people=[["","Everyone"],...teams];
+    const only=(id)=>all.filter(x=>String(x.assignee??"unassigned")===id);
+    const buckets=teams.map(([id,name])=>({id,name,total:only(id).length,late:only(id).filter(x=>x.kind==="late").length})).sort((a,b)=>b.total-a.total);
+    const filters=Object.entries(kinds).filter(([key])=>key==="all" || key===work.filter || items.some(i=>match(i,key)) && key!=="stalled");
+    return `<div class="ws-date"><h2>${briefDate(data.now,true)}</h2><span>${esc(data.timezone==="America/Los_Angeles"?"Pacific time":data.timezone.replaceAll("_"," "))}</span>${btn("reload",glyph("update"),'aria-label="Refresh sales" title="Refresh sales"',"ws-refresh")}</div>
+      <div class="ws-layout"><button class="ws-peek" data-action="peek" aria-expanded="false" aria-controls="ws-pipe">${glyph("report")} Pipeline · ${data.rows.length} open ${data.rows.length===1?"lead":"leads"} ${glyph("go")}</button>
+        <div class="ws-now">
+        ${data.pending?`<a class="ws-incoming" href="/sales/agent#inbox">${glyph("inbox")}<strong>${data.pending} ${data.pending===1?"inquiry":"inquiries"} to review</strong><span>Open inbox</span>${glyph("arrow")}</a>`:""}
+        <section class="ws-paper ws-agenda" id="work-list">
+          <div class="ws-head"><h2>Needs attention</h2>
+            <select aria-label="Filter by responsible person" id="work-person">${options(people,work.person)}</select>
+          </div>
+          <div class="ws-switch">${filters.map(([key,label])=>btn("work",esc(label)+` <b>${items.filter(i=>match(i,key)).length}</b>`,`aria-pressed="${key===work.filter}" data-value="${key}"`)).join("")}</div>
+          ${selected.slice(0,work.max).map(item=>workRow(item,data.now)).join("")||`<div class="ws-clear">${glyph("check")}<h3>${all.length?"No matching actions":"Nothing due right now"}</h3>${all.length?btn("work-reset","Show all actions","","link"):btn("agenda","See upcoming tasks","","link")}</div>`}
+          ${selected.length>work.max?btn("work-more","Show more actions","","link ws-more"):""}
+        </section>
+        </div>
+        <aside class="ws-rail" id="ws-pipe">
+          ${pipelineSummary(data)}
+          <section class="ws-paper ws-team"><div class="ws-head"><h2>Team workload</h2></div>
+          <div class="ws-score"><small>Responsible</small><small>Actions</small><small>Late</small></div>
+          ${buckets.map(({id,name,total,late})=>`<button class="ws-score" aria-pressed="${work.person===id}" data-action="person" data-value="${id}">
+            ${isNaN(Number(id))?`<span class="ws-person"><b class="ws-avatar">${glyph(id==="manager"?"file":"user")}</b>${esc(name)}</span>`:person(Number(id))}<b>${total}</b><b class="${late?"late":""}">${late}</b></button>`).join("")}
+          </section>
+          <div class="ws-footlinks">${goAgent("inbox",null,"Review inbox")}${data.manager?goAgent("proposals",null,"Pricing review"):""}</div>
+        </aside>
+      </div>`;
+  }
+
+
+  async function taskAgenda(){
+    const toggle=`<div class="ws-heading-row"><h2>Tasks &amp; appointments</h2><div class="ws-switch">${[["list","Agenda"],["week","Week"]].map(([k,l])=>btn("task-mode",l,`data-value="${k}" aria-pressed="${work.days===k}"`)).join("")}</div></div>`;
+    if(work.days==="week") return toggle+await calendarView();
+    const r=await api("tasks?"+new URLSearchParams({queue:work.queue,page:work.agendaPage,assigned_user_id:state.calendarUser}));
+    return toggle+`<section class="ws-paper ws-agenda">
+      <div class="ws-head"><div class="ws-switch">${[["all","All open"],["overdue","Overdue"],["today","Due today"]].map(([k,l])=>btn("task-queue",l,`data-value="${k}" aria-pressed="${work.queue===k}"`)).join("")}</div>
+      <select aria-label="Task assignee" id="sales-calendar-user">${options([["","Everyone"], ...state.boot.users.map(u=>[u.id,u.name])],state.calendarUser)}</select></div>
+      ${r.tasks.map(t=>`<article class="ws-taskrow">
+        <div><b class="${t.overdue?"late":""}">${t.overdue?"Overdue":esc(taskKind(t.kind))}</b><small>${esc(date(t.due_at))}</small></div>
+        <div><strong>${esc(t.title)}</strong>${visitLead({id:t.deal_id},t.deal_title)}</div>
+        ${person(t.assigned_user_id)}${quickTask({id:t.deal_id},t)}
+      </article>`).join("")||'<div class="ws-clear"><h3>No open tasks in this view</h3>Open a lead to schedule the next conversation.</div>'}
+      <div class="ws-bottom">${r.total} ${r.total===1?"task":"tasks"} · ${esc(state.boot.settings.timezone.replaceAll("_"," "))}
+      ${r.total>r.page_size?`<div>${btn("agenda-page","Previous",`data-page="${r.page-1}" ${r.page<=1?"disabled":""}`)}${btn("agenda-page","Next",`data-page="${r.page+1}" ${r.page*r.page_size>=r.total?"disabled":""}`)}</div>`:""}</div>
+    </section>`;
+  }
+  function leadList(r){
+    const order=`<select aria-label="Sort leads" data-filter="sort">${options([["created","Newest added"],["updated","Recently updated"],["owner","Owner name (A–Z)"]],state.filters.sort || "created")}</select>`;
+    const lead=d=>{
+      const t=d.next_task||d.primary_task;
+      const next=d.outcome==="open" ? (t?`<span class="ws-next"><strong>${esc(t.title)}</strong><small class="${t.overdue?"late":""}">${t.overdue?"Overdue · ":""}${briefDate(t.due_at)} · ${esc(t.assigned_name)}</small></span>`:`<span class="ws-next"><strong>${d.needs_reply&&(!d.last_outbound_at||Date.parse(d.last_inbound_at)>Date.parse(d.last_outbound_at))?"Reply needed":"Schedule follow-up"}</strong><small>No task scheduled</small></span>`):`<span class="ws-next">${esc(d.outcome_reason||d.lead_status_label)}</span>`;
+      return `<a data-deal="${d.id}" href="/sales/leads/${d.id}" class="ws-lead">
+        <span><strong>${esc(d.owner_name)}</strong><small>${esc(d.properties.map(p=>clean(p.address)||clean(p.name)).filter(Boolean).join(" · ")||clean(d.source_name)||"Property unconfirmed")}</small></span>
+        <span>${statusBadge(d)}</span>${next}${person(d.assigned_user_id)}${glyph("go")}</a>`;
+    };
+    const filtered=Object.keys(state.filters).some(k=>k!=="sort"&&state.filters[k]);
+    return `<div class="ws-paper ws-roster"><div class="ws-head"><h2>${r.total} ${r.total===1?"lead":"leads"}</h2>${order}</div>
+      ${r.total?`<div class="ws-lead ws-cols"><span>Owner / property</span><span>Status</span><span>Next action</span><span>Salesperson</span></div>${r.deals.map(lead).join("")}`:`<div class="ws-clear"><h3>${filtered?"No leads match your filters":"No leads yet"}</h3>${filtered?btn("clear-filters","Clear filters"):btn("create","New lead")}</div>`}
+      ${pager(r.page,r.total,r.page_size)}</div>`;
+  }
+  function overviewReports(r,history){
+    const total=r.opportunities, status=r.statuses;
+    const breakdown=[["new","New"],["contacted","Contacted"],["qualified","Qualified"],["won","Won"],["closed_lost","Closed / lost"]];
+    const stat=(k,l)=>`<div class="ws-r-stat"><span>${l}</span><b>${esc(k)}</b></div>`;
+    const conversations=[["call","Calls"],["email","Emails"],["meeting","Meetings"],["sms","Texts"],["whatsapp","WhatsApp"],["note","Notes"]];
+    const outcome=(status.won||0)+(status.closed_lost||0);
+    const won=outcome?Math.round(100*(status.won||0)/outcome)+"%":"—";
+    return `<div class="ws-report">
+      <section class="ws-paper">
+        <div class="ws-head"><h2>Leads added</h2><strong>${total} total</strong></div>
+        ${total?breakdown.map(([k,label])=>`<button class="ws-stage ${k}" data-action="report-leads" data-value="${k}">
+          <span>${label}</span><b>${status[k]||0}</b>${glyph("go")}<span class="ws-track"><i style="width:${(status[k]||0)*100/total}%"></i></span></button>`).join(""):`<div class="ws-clear"><h3>No leads added in this period</h3>${btn("all-time","See all dates","","link")}</div>`}
+        <p>Current status of leads added in the selected period.</p>
+      </section>
+      <div><section class="ws-paper">
+        <div class="ws-head"><h2>Closed decisions</h2></div>
+        <div class="ws-results">${stat(won,"Win rate")}${stat(status.won||0,"Won")}${stat(status.closed_lost||0,"Lost")}</div>
+        <p>${outcome?"Win rate is the share of closed decisions that led to a signed agreement.":"Win rate appears after the first won or lost decision."}</p>
+      </section>
+      <section class="ws-paper"><div class="ws-head"><h2>Team activity</h2></div>
+        <div class="ws-results">${conversations.map(([k,l])=>stat(r.activity_counts[k]||0,l)).join("")}</div>
+        <p>Activity logged in the selected period, including work on older leads.</p></section></div>
+     </div>
+     <details class="sales-panel"><summary>Revenue, sources &amp; stage history</summary><p>Based on detailed qualification and agreement records. Amounts in USD.</p>${reports(history)}</details>`;
+  }
+  function ownerBrief(d){
+    if(!hasAgent||d.outcome!=="open"||d.is_test) return "";
+    const first=d.tasks.filter(t=>t.status==="open").sort((a,b)=>Date.parse(a.due_at)-Date.parse(b.due_at))[0];
+    return `<div class="ws-record"><div>${person(d.assigned_user_id)}<small>Lead salesperson</small></div>
+        <div><strong>${first?esc(first.title):"No next step scheduled"}</strong><small class="${first?.overdue?"late":""}">${first?`${first.overdue?"Overdue · ":""}${esc(date(first.due_at))} · ${esc(first.assigned_name)}`:"Schedule a task to keep this lead moving."}</small></div>
+        <div>${goAgent("today",d.id,"Review follow-up")}${goAgent("proposals",d.id,"Proposal")}</div></div>`;
+  }
+  function routeTo(view){
+    clearTimeout(searchTimer);
+    state.view=pickView(view);
+    state.page=1;
+    if(state.view==="reports" && !state.reportPeriod) setReportPeriod("all");
+    history.pushState({view:state.view},"",viewPath(state.view));
+    return render().then(()=>root.scrollIntoView({block:"start"}));
+  }
+  function repaintWork(){
+    const active=document.activeElement;
+    const prev=active?.id||"", action=active?.dataset.action, val=active?.dataset.value;
+    $("#sales-content").innerHTML=showToday(state.overview);
+    const match=prev==="work-person"?$("#work-person"):$$("[data-action]").find(b=>b.dataset.action===action && b.dataset.value===val);
+    match?.focus({preventScroll:true});
+  }
+
   function pipeline(r) {
     return `<div class="sales-toolbar"><span>8 stages · move an opportunity from its detail page after reviewing requirements</span><span>${Object.entries(
       r.dispositions,
@@ -368,12 +606,13 @@
       const [d, notes] = await Promise.all([api("leads/" + id), api(`leads/${id}/notes`)]);
       d.notes = notes.notes; d.notes_before = notes.next_before;
       if (ticket !== state.request) return;
+      if(state.view!=="detail") state.previousView=root.dataset.initialDeal && !state.previousView && !push?"leads":state.view;
       state.deal = d;
       state.visitedIds.add(d.id);
       state.view = "detail";
       if (push) history.pushState({ deal: id }, "", `/sales/leads/${id}`);
       await render();
-      if (push) { const heading = $(".sales-detail-header h1"); heading?.focus({preventScroll:true}); heading?.scrollIntoView({block:"start"}); }
+      if (push) { const heading = $(".sales-detail-header h1"); heading?.focus({preventScroll:true}); root.scrollIntoView({block:"start"}); }
     } catch (e) {
       if (ticket === state.request) { note(e.message, true); $("#sales-content").setAttribute("aria-busy","false"); }
     }
@@ -389,7 +628,8 @@
 
     const statusControl = d.outcome === "won" ? statusBadge(d) :
       `<div class="sales-status-control"><label for="sales-lead-status">Lead status</label><select id="sales-lead-status" aria-describedby="sales-lead-status-help">${options(statusOptions(),d.lead_status)}</select><small id="sales-lead-status-help" role="status" aria-live="polite">Saves automatically.${d.tasks.some(t=>t.status === "open") ? " Closed/Lost cancels open tasks and appointments." : ""}</small></div>`;
-    return `<div class="sales-detail-header"><div class="sales-between">${btn("back","← All leads","","link")}${btn("next-lead","Next lead →")}</div><div class="sales-between"><div><h1 tabindex="-1">${esc(d.owner_name)}</h1>${statusControl}</div><div class="sales-actions">${btn("focus-note","Add note")}${d.outcome === "open" ? btn("task","Schedule task") : ""}</div></div></div>
+    return `<div class="sales-detail-header"><div class="sales-between">${btn("back",glyph("arrow")+({today:"Today",tasks:"Tasks",reports:"Reports",leads:"Leads"}[state.previousView]||"Leads"),"","link")}${btn("next-lead","Next lead "+glyph("arrow"),"","link")}</div><div class="sales-between"><div class="ws-record-title"><h1 tabindex="-1">${esc(d.owner_name)}</h1>${statusControl}</div><div class="sales-actions">${btn("focus-note","Add note")}${d.outcome === "open" ? btn("task","Schedule task","","primary") : ""}</div></div></div>
+    ${ownerBrief(d)}
     <div class="sales-owner-grid"><section class="sales-panel"><div class="sales-between"><h2>Owner / contact</h2>${btn("edit-owner","Edit")}</div>${pair("Name",d.owner_name)}${pair("Phone number",owner?.phone)}${pair("Email address",owner?.email)}${pair("Lead source",sourceName)}${pair("Salesperson",d.assigned_name)}${d.source_reference ? link(d.source_reference,"Source evidence") : ""}${owner?.permissions.filter(p=>["blocked","opted_out"].includes(p.status)).map(p=>`<p>${badge(p.channel+": "+p.status.replaceAll("_"," "),"danger")}</p>`).join("") || ""}<details><summary>Contacts & saved details</summary>${d.contacts.map(contactLine).join("")}${btn("add-contact","Add contact")}${btn("link-record","Link existing record")}${pair("Original opportunity title",d.title)}${pair("Owner account",d.account_name)}${pair("Captured",date(d.created_at))}</details></section>
     <section class="sales-panel"><div class="sales-between"><h2>Property</h2>${d.outcome !== "won" ? btn("add-property","Add property") : ""}</div>${d.properties.map(p=>`<article class="sales-property"><div class="sales-between"><strong>${esc(p.address || "Address not entered")}</strong>${btn("edit-property","Edit",`data-id="${p.id}"`)}</div>${pair("Bedrooms",p.bedrooms)}${pair("Bathrooms",p.bathrooms)}${pair("Special features / amenities",p.amenities.join(" · "))}${p.name || p.market || p.property_type || p.rental_status || p.listing_id ? `<details><summary>Additional property details</summary>${pair("Saved property name",p.name)}${pair("Market",p.market)}${pair("Property type",p.property_type)}${pair("Rental status",p.rental_status)}${pair("Operational listing",p.listing_id)}</details>` : ""}</article>`).join("") || '<p class="sales-subtle">No property details yet.</p>'}</section></div>
     <div class="sales-detail-grid"><section class="sales-panel"><h2>Internal notes</h2><form id="sales-note-form" class="sales-note-composer" data-mobile-enhancements="off"><label class="sales-field"><span class="sales-sr-only">New internal note</span><textarea name="body" id="sales-note-body" aria-label="New internal note" placeholder="Add notes from your conversation…" rows="3" required maxlength="10000">${esc(state.noteDrafts[d.id] || "")}</textarea></label><div class="sales-between"><small><span id="sales-note-feedback" role="status" aria-live="polite">Each note is saved with your name, date and time.</span></small><button type="submit" class="primary">Save note</button></div></form>${d.summary ? `<details class="sales-legacy-context" open><summary>Earlier internal notes</summary><p class="sales-plain">${esc(d.summary)}</p></details>` : ""}${d.discovery_notes ? `<details><summary>Earlier discovery notes</summary><p class="sales-plain">${esc(d.discovery_notes)}</p></details>` : ""}<div class="sales-timeline" id="sales-notes">${d.notes.map(activityHTML).join("") || '<p class="sales-subtle">Add notes from your conversations and follow-ups.</p>'}</div>${d.notes_before ? btn("more-notes","Load earlier notes",`data-before="${d.notes_before}"`) : ""}</section><aside>${tasksPanel(d)}</aside></div>
@@ -460,10 +700,6 @@
     if (period === "month") Object.assign(state.reportFilters,{created_from:month,created_to:day});
     if (period === "last_month") { const last=shiftDay(month,-1); Object.assign(state.reportFilters,{created_from:last.slice(0,7)+"-01",created_to:last}); }
     if (period === "all") { delete state.reportFilters.created_from; delete state.reportFilters.created_to; }
-  }
-  function callerReports(r,legacy) {
-    const metric=(label,value)=>`<div class="sales-stat"><span>${esc(label)}</span><strong>${value}</strong></div>`;
-    return `<section class="sales-panel"><div class="sales-between"><h2>Leads added</h2><span class="sales-subtle">${r.opportunities} total</span></div><p class="sales-subtle">Current status of leads captured during this period. Test records are excluded.</p><div class="sales-stats sales-status-stats">${statusOptions().map(([key,label])=>metric(label,r.statuses[key] || 0)).join("")}${r.statuses.won ? metric("Won / signed (existing)",r.statuses.won) : ""}</div></section><section class="sales-panel"><h2>Sales activity</h2><p class="sales-subtle">Notes and conversations recorded during this period, including activity on older leads.</p><div class="sales-stats">${metric("Internal notes",r.activity_counts.note || 0)}${metric("Calls",r.activity_counts.call || 0)}${metric("Emails",r.activity_counts.email || 0)}${metric("Meetings",r.activity_counts.meeting || 0)}${r.activity_counts.sms ? metric("Text messages",r.activity_counts.sms) : ""}${r.activity_counts.whatsapp ? metric("WhatsApp",r.activity_counts.whatsapp) : ""}</div></section><details class="sales-panel"><summary>Legacy pipeline & revenue reports</summary><p class="sales-subtle">These reports use the earlier commercial stages and qualification records. All monetary amounts are USD.</p>${reports(legacy)}</details>`;
   }
   function reports(r) {
     const metric = (label, value, sub = "") =>
@@ -550,6 +786,53 @@
   }
   async function handle(action, el) {
     const d = state.deal;
+    if(action==="peek"){
+      el.setAttribute("aria-expanded",String(el.getAttribute("aria-expanded")!=="true"));return;
+    }
+    if (action==="quick"){
+      const ticket=state.request;
+      const record=await api("leads/"+Number(el.dataset.lead));
+      if(ticket!==state.request || !el.isConnected || $("#sales-dialog").open) return;
+      const task=record.tasks.find(t=>t.id===Number(el.dataset.id) && t.status==="open");
+      if(!task || task.version!==Number(el.dataset.version)){
+        await render();note("The task changed. Review the latest version.",true);return;
+      }
+      const prior=state.deal;
+      state.deal=record;
+      try{
+        await handle(el.dataset.method,el);
+        const save=formSave;
+        formSave=async fd=>{await save(fd);return {message:"Task updated."};};
+        $("#sales-form-body").insertAdjacentHTML("afterbegin",`<p><strong>${esc(record.owner_name)}</strong> · ${esc(task.title)}</p>`);
+      }finally{state.deal=prior;}
+      return;
+    }
+    if(["work","work-reset","work-more","person","focus-stalled"].includes(action)){
+      if(action==="work-more")work.max+=12;
+      else {
+        work.max=12;
+        work.filter=action==="work"?el.dataset.value:action==="focus-stalled"?"stalled":"all";
+        if(action==="person")work.person=work.person===el.dataset.value?"":el.dataset.value;
+        if(["focus-stalled","work-reset"].includes(action))work.person="";
+      }
+      repaintWork();
+      if(["person","focus-stalled"].includes(action)) $("#work-list").scrollIntoView({block:"nearest"});
+      return;
+    }
+    if (action==="stage" || action==="report-leads"){
+      state.filters=action==="stage"?{sort:"created",outcome:"open"}:{sort:"created",...state.reportFilters};
+      if(el.dataset.value) state.filters.lead_status=el.dataset.value;
+      await routeTo("leads");return;
+    }
+    if(action==="all-time"){setReportPeriod("all");await render();return;}
+    if(action==="agenda"){work.days="list";work.queue="all";await routeTo("tasks");return;}
+    if(["agenda-page","task-queue","task-mode"].includes(action)){
+      if(action==="task-mode")work.days=el.dataset.value;
+      if(action==="task-queue")work.queue=el.dataset.value;
+      work.agendaPage=Number(el.dataset.page)||1;
+      await render();return;
+    }
+
     if (action === "close-dialog") {
       requestCloseModal();
       return;
@@ -563,10 +846,8 @@
       return;
     }
     if (action === "back") {
-      state.view = "leads";
       state.deal = null;
-      history.pushState({}, "", "/sales/");
-      await render();
+      await routeTo(state.previousView||"leads");
       return;
     }
     if (action === "detail-tab") {
@@ -1675,12 +1956,7 @@
         state.tab = "overview";
         await openDeal(Number(deal.dataset.deal));
       } else if (view) {
-        clearTimeout(searchTimer);
-        state.view = view.dataset.view;
-        if (state.view === "reports" && state.reportPeriod === null) setReportPeriod("month");
-        state.page = 1;
-        history.pushState({view:state.view}, "", state.view === "leads" ? "/sales/" : `/sales/?view=${state.view}`);
-        await render();
+        await routeTo(view.dataset.view);
       } else if (action) {
         event.preventDefault();
         await handle(action.dataset.action, action);
@@ -1702,9 +1978,10 @@
         $("#sales-import-preview").textContent="Preview the selected file before importing.";
       }
     }
+    if(event.target.id==="work-person"){work.person=event.target.value;work.filter="all";work.max=12;repaintWork();return;}
     if (event.target.id === "sales-report-period") { setReportPeriod(event.target.value); render(); return; }
     if (event.target.id === "sales-lead-status") { saveLeadStatus(event.target); return; }
-    if(event.target.id === "sales-calendar-user") {state.calendarUser=event.target.value; state.calendarPage=1; render(); return;}
+    if(event.target.id === "sales-calendar-user") {state.calendarUser=event.target.value; state.calendarPage=1; work.agendaPage=1; render(); return;}
     if (event.target.matches("[data-filter]")) {
       const k = event.target.dataset.filter, filters=state.view === "reports" ? state.reportFilters : state.filters;
       if (event.target.value) filters[k] = event.target.value;
@@ -1757,8 +2034,8 @@
     if (match) openDeal(Number(match[1]), false);
     else {
       const view = new URLSearchParams(location.search).get("view");
-      state.view = ["tasks","reports","settings"].includes(view) && (view !== "settings" || state.boot.can_manage) ? view : "leads";
-      if (state.view === "reports" && state.reportPeriod === null) setReportPeriod("month");
+      state.view = pickView(view);
+      if (state.view === "reports" && state.reportPeriod === null) setReportPeriod("all");
       render();
     }
   });
@@ -1766,8 +2043,8 @@
     try {
       await refreshBootstrap();
       const view = new URLSearchParams(location.search).get("view");
-      state.view = ["tasks","reports","settings"].includes(view) && (view !== "settings" || state.boot.can_manage) ? view : "leads";
-      if (state.view === "reports") setReportPeriod("month");
+      state.view = pickView(view);
+      if (state.view === "reports") setReportPeriod("all");
       if (root.dataset.initialDeal)
         await openDeal(Number(root.dataset.initialDeal), false);
       else await render();

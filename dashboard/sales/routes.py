@@ -1,6 +1,7 @@
 """Sales permissions, bounded JSON, CSRF, and transaction boundaries."""
 import json
 import logging
+import os
 import secrets
 from functools import wraps
 from flask import Blueprint, g, jsonify, render_template, request, session, Response
@@ -17,15 +18,26 @@ from database.models import Listing, get_session as main_session
 import dashboard.config as config
 from .models import Source, Intake, Activity
 from .service import SalesService
-from . import validation as v, imports
+from . import validation as v, imports, agent, estimates, agent_sources
 
 sales_bp=Blueprint('sales',__name__,url_prefix='/sales')
 logger=logging.getLogger(__name__)
 
 
+class AgentService(SalesService):
+    """Only record human decisions in Sales. Never enqueue a notification."""
+    def notice(self, *args, **kwargs):
+        return None
+
+
 @sales_bp.before_request
 def access():
     raw=_get_api_key_from_request(request)
+    if request.endpoint and request.endpoint.startswith("sales.agent_"):
+        if not current_app.config.get("EH_SALES_AGENT"):
+            return jsonify(error="Owner sales agent is disabled."),404
+        if raw:
+            return jsonify(error="Use a Sales team session."),403
     if raw:
         key=verify_api_key(raw)
         if not key: return jsonify(error='Invalid API key.'),401
@@ -83,9 +95,13 @@ def endpoint(*, mutation=False, replay=True):
             db=get_session()
             try:
                 users,listings=reference_data(); user=g.sales_user
-                service=SalesService(db,actor=g.sales_actor,actor_name=g.sales_name,users=users,listings=listings,
+                service_type = AgentService if request.endpoint.startswith("sales.agent_") else SalesService
+                service=service_type(db,actor=g.sales_actor,actor_name=g.sales_name,users=users,listings=listings,
                     manager=bool(user and user_can_access_feature(user,'sales_management')),
                     can_export=bool(user and user_can_access_feature(user,'sales_export')))
+                if current_app.config.get("EH_SALES_AGENT") and current_app.config.get("EH_AGENT_OWNER_ONLY"):
+                    if request.endpoint.startswith("sales.agent_") or request.endpoint == "sales.proposal_action":
+                        service.manager = bool(service.manager and user and user.role == "owner")
                 service.settings()  # Migration is explicit, never a GET side effect.
                 if mutation and replay:
                     result=service.execute(request.endpoint+':'+request.path,g.sales_payload,lambda data:fn(service,data,*args,**kwargs))
@@ -215,7 +231,11 @@ def settings(service,data): return service.update_settings(data)
 
 @sales_bp.post('/api/intake')
 @endpoint(mutation=True)
-def intake(service,data): return imports.ingest(service,data)
+def intake(service,data):
+    if "owner_inquiry" in data and current_app.config.get("EH_SALES_AGENT"):
+        v.fields(data, {"owner_inquiry"})
+        return agent.ingest(service, data["owner_inquiry"])
+    return imports.ingest(service,data)
 
 @sales_bp.get('/api/failures')
 @endpoint()
@@ -256,4 +276,105 @@ def export(service):
     return Response(imports.export_csv(service,request.args),mimetype='text/csv',headers={'Content-Disposition':f'attachment; filename="{filename}"'})
 
 
-def register_sales_routes(app): app.register_blueprint(sales_bp)
+def register_sales_routes(app):
+    if os.environ.get("EH_SALES_AGENT") == "1":
+        app.config.update(EH_SALES_AGENT=True, EH_AGENT_OWNER_ONLY=True,
+                          EH_AGENT_REVIEW_PATH=os.environ.get("EH_AGENT_REVIEW_PATH"))
+    app.register_blueprint(sales_bp)
+
+@sales_bp.get('/agent')
+def agent_page():
+    session.setdefault('sales_csrf', secrets.token_urlsafe(32))
+    return render_template('sales/agent.html', sales_csrf=session['sales_csrf'])
+
+
+@sales_bp.get('/api/agent/overview')
+@endpoint()
+def agent_overview(service):
+    return agent.board(service, current_app.config.get("EH_AGENT_REVIEW_PATH"), overview=True)
+
+
+@sales_bp.get('/api/agent')
+@endpoint()
+def agent_board(service):
+    board = agent.board(service, current_app.config.get("EH_AGENT_REVIEW_PATH"))
+    board["scheduled"] = bool(current_app.config.get("EH_AGENT_OWNER_ONLY"))
+    board["has_review"] = bool(service.manager and current_app.config.get("EH_AGENT_REVIEW_PATH"))
+    board["sources"] = list(current_app.config.get("EH_AGENT_SOURCES", {})) if service.manager else []
+    return board
+
+
+@sales_bp.post('/api/agent/check')
+@endpoint(mutation=True)
+def agent_check(service, data):
+    v.fields(data, set())
+    return agent_sources.reconcile(service, current_app.config.get("EH_AGENT_SOURCES", {}))
+
+
+@sales_bp.post('/api/agent/inquiries/<int:identity>')
+@endpoint(mutation=True)
+def agent_review(service, data, identity):
+    return agent.review(service, identity, data)
+
+
+@sales_bp.post('/api/agent/calculate')
+@endpoint(mutation=True, replay=False)
+def agent_calculate(service):
+    return estimates.calculate(g.sales_payload)
+
+
+@sales_bp.post('/api/agent/leads/<int:identity>/<action>')
+@endpoint(mutation=True)
+def agent_update(service, data, identity, action):
+    handler = {"follow-up": agent.follow_up, "reply": agent.confirm_reply, "prepare": estimates.save, "approve": estimates.approve}.get(action)
+    if not handler:
+        raise v.SalesError("Unknown action.", 404)
+    deal = agent.active(service, identity, data.get("version"))
+    if action != "follow-up" and not deal.assigned_user_id:
+        raise v.SalesError("Assign a salesperson first.")
+    return handler(service, deal, data)
+
+@sales_bp.get('/agent/owners/<int:identity>/proposal/<int:number>')
+@endpoint()
+def agent_proposal(service, identity, number):
+    """A private, printable sales preview. No internal notes in page source."""
+    deal = service.deal(identity)
+    if not service.manager and service.actor != f"user:{deal.assigned_user_id}":
+        raise v.SalesError("The assigned salesperson or management must review this proposal.", 403)
+    row = estimates.latest(service, identity)
+    if deal.outcome != "open" or deal.is_test or not row or row.number != number:
+        raise v.SalesError("This proposal is no longer current. Check the latest version.", 409)
+    packet = row.packet
+    if packet != estimates.calculate(packet["inputs"]):
+        raise v.SalesError("The calculation has changed. Prepare a new version for review.", 409)
+    a = packet["inputs"]
+    amounts = [("Nightly revenue", packet["lodging"]), ("Cleaning collected", a["cleaning_collected"]),
+               ("Platform fees", a["platform_fees"]), ("Management fee", packet["fee"]),
+               ("Cleaning paid", a["cleaning_paid"]), ("Owner supplies", a["supplies"]),
+               ("Other expenses", a["other"])]
+    from decimal import Decimal
+
+    def usd(n):
+        num = Decimal(n)
+        return ("−" if num < 0 else "") + f"${abs(num):,.2f}"
+
+    return Response(render_template("sales/owner-proposal.html", a=a, p=packet, amounts=amounts, usd=usd,
+                                    number=number, approved=bool(row.approved_at),
+                                    preview=current_app.config.get("SALES_LOCAL_PREVIEW")))
+
+@sales_bp.get('/agent/review')
+@endpoint()
+def agent_snapshot(service):
+    """Optional private view. Only a configured local dataset is accepted."""
+    from pathlib import Path
+    from .snapshot import read_sources
+    folder = current_app.config.get("EH_AGENT_REVIEW_PATH")
+    if not folder:
+        raise v.SalesError("Private review is disabled.", 404)
+    if not service.manager:
+        raise v.SalesError("Management access is required.", 403)
+    try:
+        data = read_sources(Path(folder), service)
+    except (OSError, KeyError, ValueError, TypeError):
+        raise v.SalesError("Review the source files before refreshing this snapshot.", 422)
+    return Response(render_template("sales/review.html", review=data, standalone=False))

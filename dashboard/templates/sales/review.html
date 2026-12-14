@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}EH Sales agent · Private review{% endblock %}
+{% block extra_head %}
+{% if not standalone %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/sales-agent.css', v='manager-1') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/sales-review.css', v='manager-1') }}">
+{% endif %}
+{% endblock %}
+{% block content %}
+<div id="eh-agent" class="review">
+  <div class="sandbox"><span><b>{{ "Private preview" if standalone else "Management review" }}</b> &nbsp; Read-only · Sending disabled</span><span id="asof"></span></div>
+  <div class="mast">
+    <div><div class="eyebrow">Enchanted Havens</div><h1>Sales agent</h1></div>
+    {% if not standalone %}<a href="/sales/agent">Back to Sales agent</a>{% else %}<a target="_blank" rel="noreferrer" href="https://yourcottoncandy.com/sales/">Open live CRM ↗</a>{% endif %}
+  </div>
+  <nav class="views" id="views" aria-label="Owner sales"></nav>
+  <div id="desk"><noscript>Enable JavaScript to explore the local review.</noscript></div>
+</div>
+<script id="review-data" type="application/json">{{ review|tojson }}</script>
+{% endblock %}
+{% block extra_scripts %}
+{% if standalone %}<script>{{ script|safe }}</script>{% else %}<script src="{{ url_for('static',filename='js/sales-review.js') }}" defer></script>{% endif %}
+{% endblock %}
