@@ -1,0 +1,18 @@
+[Unit]
+Description=EH owner sales intake and follow-up check
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=hostaway
+Group=hostaway
+WorkingDirectory=/opt/hostaway-messages/app
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/hostaway-messages/venv/bin/python -m dashboard.sales.agent_daily
+TimeoutStartSec=180
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

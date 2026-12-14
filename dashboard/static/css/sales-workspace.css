@@ -1,0 +1,265 @@
+/* Owner sales shares Cotton Candy's navigation and type. All numbers use the workspace zone. */
+#sales-app {
+ --s-ink:#18243b; --s-muted:#52627b; --s-line:#dce3ed; --s-bg:#f6f8fc;
+ --s-green:#3052ba; --s-danger:#aa3528; --ws-soft:#edf2ff; --ws-side:21px;
+ container:workspace / inline-size; font-variant-numeric:tabular-nums; caret-color:var(--s-green);
+ scrollbar-color:#aabbd1 transparent; color:var(--s-ink); padding-bottom:30px;
+}
+#sales-app ::selection {background:#d5e1ff;color:#142242}
+#sales-app :focus-visible{outline:3px solid #4671dc;outline-offset:1px}
+#sales-app :is(input,textarea,select) {border-color:#ccd6e4;color:var(--s-ink)}
+#sales-app ::placeholder {color:#607086}
+#sales-app .ws-icon {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#sales-app button {font-weight:550;align-items:center;justify-content:center;gap:7px;display:inline-flex;box-shadow:none;line-height:1.35}
+#sales-app button:hover:not(:disabled) {background:#eff4ff;border-color:#b9c9ed}
+#sales-app .primary {background:#3054bd;border-color:#3054bd;color:#fff}
+#sales-app .primary:hover:not(:disabled) {background:#24429a;border-color:#24429a}
+#sales-app .primary.danger {background:var(--s-danger);border-color:var(--s-danger)}
+#sales-app .link:hover:not(:disabled) {background:transparent;text-decoration:underline}
+#sales-app button:disabled {cursor:default}
+#sales-app .sales-heading {padding:0 0 13px;display:flex;flex-direction:row;align-items:center;gap:12px}
+#sales-app .ws-title,.ws-date,.ws-head,.ws-heading-row,.ws-person,.ws-context,.ws-out,.ws-inline,.ws-bottom,.ws-footlinks {display:flex;align-items:center;gap:10px}
+#sales-app h1 {font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.035em;margin:0}
+#sales-app h2 {font-size:17px;line-height:1.35;font-weight:680;letter-spacing:-.025em;margin:0}
+#sales-app .sales-panel h2 {margin-bottom:14px}
+#sales-app .sales-heading .sales-actions {align-self:center;gap:10px;flex-wrap:nowrap}
+#sales-app .ws-example {font-size:11px;line-height:20px;padding:0 7px;background:#fff5d8;color:#795119;border-radius:4px;font-weight:600}
+#sales-app .ws-agent,#sales-app .sales-heading .primary {display:inline-flex;gap:7px;align-items:center;font-size:13px;min-height:39px;line-height:1.4;border-radius:8px;padding:9px 14px;white-space:nowrap;font-weight:600}
+#sales-app .ws-agent {background:white;border:1px solid #d0d9e8;color:#304a88;text-decoration:none}
+#sales-app .ws-agent svg {color:#4a61c5}
+#sales-app .ws-agent:hover {background:#edf2ff}
+#sales-app .sales-tabs {gap:26px;margin:0 0 20px;overflow-x:auto;scrollbar-width:thin}
+#sales-app .sales-tabs button {border:0;border-bottom:2px solid transparent;background:none;min-height:46px;padding:10px 2px;font-size:14px}
+#sales-app .sales-tabs button:hover {color:#23419a;background:none;border-color:#9baee1}
+#sales-app .sales-tabs [aria-current=page] {color:#2d50bf;border-color:#3456c1}
+#sales-app .sales-tabs :focus-visible {outline-offset:-3px}
+#sales-app .sales-tabs #sales-settings-tab {margin-left:auto}
+.ws-date {gap:11px;margin:0 0 14px;min-height:32px;color:var(--s-muted);font-size:12px}
+#sales-app .ws-date h2 {font-size:16px;color:var(--s-ink);letter-spacing:-.02em}
+.ws-date span {border-left:1px solid #c9d2df;padding-left:11px}
+#sales-app .ws-refresh {margin-left:auto;padding:6px;min-height:32px;color:var(--s-muted);background:transparent;border:0}
+#sales-app .ws-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,32%);gap:20px;align-items:start}
+.ws-rail,.ws-now,.ws-report>div {display:grid;gap:17px;align-content:start;min-width:0}
+.ws-paper {background:white;border:1px solid var(--s-line);border-radius:13px;min-width:0}
+#sales-app .ws-incoming {display:flex;align-items:center;gap:10px;padding:15px var(--ws-side);border-radius:11px;background:#e6edff;color:#24449b;text-decoration:none}
+#sales-app .ws-incoming:hover {background:#dce6ff}
+#sales-app .ws-incoming span {font-size:13px;font-weight:600;margin-left:auto}
+#sales-app .ws-incoming svg:first-child {width:20px;height:20px}
+.ws-head,.ws-heading-row,.ws-out,.ws-bottom,.ws-footlinks {justify-content:space-between}
+.ws-heading-row {margin-bottom:15px}
+.ws-head {padding:17px var(--ws-side) 13px}
+#sales-app .ws-head :is(select,.link) {font-size:13px;min-height:34px;width:auto;max-width:52%;margin:0}
+#sales-app .ws-head .link {padding:0}
+#sales-app .ws-head select {padding:6px 9px;border-radius:7px;background-color:white;appearance:auto}
+.ws-switch {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#sales-app .ws-agenda>.ws-switch {padding:0 var(--ws-side) 14px}
+#sales-app .ws-switch button {min-height:32px;padding:6px 10px;border:0;border-radius:7px;color:var(--s-muted);font-size:13px;background:transparent;gap:5px}
+#sales-app .ws-switch b {font-weight:650;font-size:12px}
+#sales-app .ws-switch [aria-pressed=true],#sales-app .ws-switch button:hover:not(:disabled) {color:#284cb6;background:#eaf0ff}
+#sales-app .ws-switch [data-value=late] b,.sales .late {color:var(--s-danger)}
+.ws-job,.ws-stage,.ws-taskrow,.ws-lead,.ws-bottom {border-top:1px solid #e5eaf2}
+#sales-app .ws-job>summary {display:grid;grid-template-columns:34px minmax(0,1fr) auto 17px;gap:12px;align-items:center;padding:17px var(--ws-side);list-style:none;cursor:pointer;color:var(--s-ink);font-size:14px;line-height:1.45;font-weight:400}
+.ws-job:last-child, .ws-job:last-child:not([open]) summary,.ws-roster a:last-child {border-radius:0 0 12px 12px}
+#sales-app summary::-webkit-details-marker {display:none}
+#sales-app .ws-job>summary:hover,#sales-app .ws-job[open],#sales-app .ws-lead:hover {background:#f6f9ff}
+.ws-subject,.ws-due,.ws-taskrow>div:not(.ws-inline),.ws-lead>span:not(.ws-person) {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.ws-subject strong,.ws-lead strong,.ws-taskrow strong {font-weight:630}
+.ws-subject>span {font-size:12.5px;color:var(--s-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-flag {display:grid;place-items:center;height:34px;width:34px;border-radius:50%;background:#e9f0ff;color:#3459bf}
+.ws-flag.price {color:#6c47a6;background:#f2ecff}
+.ws-flag.late,.ws-flag.hold {background:#fff0eb;color:#b73f2b}
+.ws-flag.today {color:#096e64;background:#e1f6ee}
+.ws-due {text-align:right;max-width:145px}
+.ws-due b {font-size:12px;font-weight:650}
+.ws-due.price {color:#68469f}
+.ws-due.reply {color:#2d50ad}
+.ws-job summary>.ws-icon,.ws-stage>.ws-icon,.ws-lead>.ws-icon {color:#71819c;transition:transform .16s ease-out}
+.ws-job[open] summary>.ws-icon {transform:rotate(90deg)}
+.ws-unfold {padding:0 var(--ws-side) 19px calc(var(--ws-side) + 46px);overflow-wrap:anywhere;font-size:13px}
+#sales-app .ws-unfold p {margin:10px 0;color:#42536f;white-space:pre-line}
+.ws-unfold strong{color:var(--s-ink)}
+.ws-context {color:var(--s-muted);font-size:12px}
+.ws-out {flex-wrap:wrap;justify-content:flex-start;gap:14px}
+#sales-app .ws-route {display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;text-decoration:none;overflow-wrap:anywhere}
+#sales-app .ws-route:hover {text-decoration:underline}
+#sales-app .ws-route svg {width:14px}
+#sales-app .ws-inline {gap:6px}
+#sales-app .ws-inline button {font-size:12px;min-height:34px;padding:7px 9px}
+#sales-app .ws-inline button:first-child {color:#205c4d}
+.ws-clear {text-align:center;padding:32px 20px;border-top:1px solid var(--s-line);color:var(--s-muted)}
+#sales-app .ws-clear h3 {margin:6px 0}
+#sales-app .ws-more {margin-left:var(--ws-side)}
+#sales-app .ws-pipeline,.ws-team {padding:0 var(--ws-side) 12px}
+#sales-app .ws-rail .ws-head {padding:17px 0 9px}
+#sales-app .ws-rail .ws-head .link {min-height:24px;font-size:12px;gap:3px}
+.ws-active {display:flex;align-items:baseline;color:var(--s-muted);font-size:13px;gap:7px;margin:0 0 10px}
+.ws-active strong {color:var(--s-ink);font-size:27px;line-height:1.25}
+#sales-app .ws-stage {display:grid;grid-template-columns:76px minmax(16px,1fr) 26px 14px;width:100%;align-items:center;gap:7px;border:0;padding:7px 0;min-height:37px;font-size:13px;text-align:left;color:var(--s-muted);font-weight:500;border-radius:6px}
+#sales-app .ws-stage b {font-size:14px;text-align:right;color:var(--s-ink);font-weight:650}
+#sales-app .ws-stage .ws-icon {width:14px}
+.ws-track {grid-area:1 / 2;height:8px;background:#edf1f6;border-radius:3px;overflow:hidden}
+.ws-track i {display:block;height:100%;background:#8294bf;border-radius:inherit;animation:ws-fill .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes ws-fill {from{transform:scaleX(.08)}to{transform:scaleX(1)}}
+.ws-stage.contacted i {background:#4364d4}
+.ws-stage.qualified i {background:#188a7b}
+.ws-stage.won i {background:#18754d}
+.ws-stage.closed_lost i {background:#a4adbf}
+#sales-app .ws-stall {display:flex;padding:10px 0 2px;color:#905816;justify-content:flex-start;border-radius:0;width:100%;border:0;border-top:1px solid var(--s-line);margin-top:9px;min-height:34px;font-size:13px;gap:8px}
+.ws-stall svg:last-child {margin-left:auto}
+#sales-app .ws-score {display:grid;grid-template-columns:minmax(0,1fr) 58px 30px;align-items:center;gap:6px;width:100%;padding:9px 0;min-height:38px;border:0;border-radius:0;border-top:1px solid #ebeff5;font-size:13px;text-align:right}
+.ws-score>:first-child {text-align:left}
+#sales-app div.ws-score {border-top:0;min-height:26px;padding-top:0}
+#sales-app button.ws-score[aria-pressed=true] {color:var(--s-green);background:var(--ws-soft)}
+.ws-person {gap:8px;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:550;color:var(--s-ink)}
+.ws-avatar {display:grid;place-items:center;font-size:10px;line-height:1;border-radius:50%;width:26px;height:26px;flex:none;letter-spacing:.01em;background:#e8ecf5;color:#394966}
+.ws-avatar.tone-1 {background:#d9f1ec;color:#1c655a}
+.ws-avatar.tone-2 {background:#e7ebff;color:#394fa0}
+.ws-avatar.tone-3 {background:#f9e8dc;color:#7f4629}
+.ws-footlinks {gap:6px;flex-wrap:wrap;padding:0 4px}
+
+
+#sales-app .ws-lead {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(94px,.6fr) minmax(0,1.25fr) minmax(0,1fr) 17px;align-items:center;gap:12px;color:inherit;padding:16px var(--ws-side);font-size:13.5px;text-decoration:none}
+#sales-app .ws-lead:hover>span:first-child {color:var(--s-green)}
+#sales-app .ws-cols {font-size:12px;font-weight:620;color:var(--s-muted);background:var(--s-bg);padding-block:10px}
+.ws-lead .sales-badge {justify-self:start}
+#sales-app .ws-next {font-size:13px}
+#sales-app .ws-next strong {font-weight:520}
+.ws-taskrow {display:grid;grid-template-columns:16% minmax(0,1fr) 17% auto;gap:14px;font-size:13px;padding:17px var(--ws-side);align-items:center}
+.ws-bottom {padding:12px var(--ws-side);font-size:12px;color:var(--s-muted)}
+.ws-record {display:grid;grid-template-columns:1fr 2fr auto;align-items:center;gap:18px;border:1px solid #d6dff3;background:#eef3ff;border-radius:12px;margin-bottom:16px;padding:17px var(--ws-side)}
+.ws-record>div {display:grid;gap:4px;overflow-wrap:anywhere}
+#sales-app [data-action=back] svg {transform:rotate(180deg)}
+#sales-app .sales-task .sales-actions {gap:4px}
+#sales-app .sales-toolbar {margin:8px 0;align-items:center}
+#sales-app .sales-toolbar button.link {min-height:38px}
+#sales-app .sales-view-options {min-width:0}
+#sales-app .sales-badge.blue {background:#e8efff;color:#254cae}
+#sales-app .sales-badge.green {background:#dff4ed;color:#126157}
+#sales-app .sales-badge:not(.blue,.green,.danger,.warn) {background:#eef1f6;color:#4b5970}
+#sales-app .sales-report-filters {padding:0;border:0;background:none;margin-bottom:19px}
+.ws-report {display:grid;grid-template-columns:1fr 1.15fr;gap:17px;margin-bottom:18px}
+.ws-report .ws-paper {padding:0 var(--ws-side) 17px}
+.ws-report .ws-head {padding-inline:0}
+.ws-results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+.ws-r-stat {display:grid;font-size:12px;gap:2px;color:var(--s-muted)}
+.ws-r-stat b {font-size:19px;color:var(--s-ink)}
+#sales-app .ws-report .ws-stage {min-height:46px;grid-template-columns:97px 1fr 38px 16px}
+#sales-app .ws-report p {margin:15px 0 0;font-size:12px;line-height:1.5}
+#sales-app :is(.sales-stat,.sales-calendar-day.is-today) {background:var(--s-bg)}
+#sales-app .sales-calendar-event {background:var(--ws-soft)}
+#sales-app .sales-progress span {background:#4364d4}
+@container workspace (max-width:940px){
+ #sales-app .ws-layout {grid-template-columns:minmax(0,1fr) 274px;gap:14px}
+ .ws-taskrow {grid-template-columns:155px minmax(0,1fr) auto}
+ .ws-taskrow .ws-inline {grid-column:2/-1}
+ #sales-app .ws-job>summary {gap:9px;padding:15px}
+ #sales-app .ws-paper {--ws-side:16px}
+}
+@container workspace (max-width:800px){
+ #sales-app .ws-layout {grid-template-columns:1fr}
+ .ws-rail {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ws-rail .ws-footlinks {grid-column:1/-1}
+ #sales-app .ws-lead {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto}
+ #sales-app .ws-lead .ws-next {grid-row:2;grid-column:1/3}
+ #sales-app .ws-lead .ws-person {grid-column:2;grid-row:1}
+ #sales-app .ws-lead>svg {grid-column:3;grid-row:2;justify-self:end}
+ #sales-app .ws-lead.ws-cols {display:none}
+ .ws-record {grid-template-columns:1fr 2fr}
+ .ws-record>div:last-child {grid-column:1/-1;display:flex;gap:18px}
+}
+@container workspace (max-width:645px){
+ #sales-app h1 {font-size:23px}
+ #sales-app .ws-title {display:grid;gap:3px;justify-items:start}
+ #sales-app .ws-example {font-size:10px;line-height:15px}
+ #sales-app .ws-agent,#sales-app .sales-heading .primary {padding:8px 9px;font-size:12px;gap:5px}
+ #sales-app .sales-heading .sales-actions {gap:6px}
+ #sales-app .sales-heading {gap:6px;padding-bottom:5px}
+ #sales-app .sales-tabs {gap:0;justify-content:space-between;margin-bottom:12px}
+ #sales-app .sales-tabs #sales-settings-tab {margin:0}
+ #sales-app .sales-tabs button {padding:10px 1px;font-size:13px;min-height:42px}
+ #sales-app .sales-tabs svg {display:none}
+ .ws-date {margin-bottom:9px;gap:8px}
+ #sales-app .ws-date h2 {font-size:14px}
+ .ws-date span {font-size:11px;padding-left:8px}
+ .ws-rail,.ws-report {grid-template-columns:minmax(0,1fr);gap:13px}
+ .ws-now {gap:12px}
+ #sales-app .ws-incoming {font-size:13px;padding:13px 15px;gap:8px}
+ #sales-app .ws-incoming span {display:none}
+ .ws-incoming svg:last-child {margin-left:auto}
+ #sales-app h2 {font-size:16px}
+ #sales-app .ws-agenda>.ws-head {flex-wrap:wrap;padding-block:13px 10px;gap:8px}
+ #sales-app .ws-agenda>.ws-switch {padding:0 9px 11px;gap:0}
+ #sales-app .ws-switch {gap:0}
+ #sales-app .ws-switch button {font-size:12px;padding:8px 7px;gap:3px;min-height:36px}
+ #sales-app .ws-head select {max-width:45%;font-size:12px;min-height:36px}
+ #sales-app .ws-job>summary {grid-template-columns:29px minmax(0,1fr) 15px;gap:6px 10px;padding:14px}
+ .ws-flag {width:29px;height:29px;align-self:start}
+ .ws-due {grid-column:2;grid-row:2;display:flex;gap:7px;align-items:center;text-align:left;max-width:none;flex-wrap:wrap}
+ .ws-job summary>.ws-icon {grid-area:1/3/3/4}
+ .ws-unfold {padding-left:15px}
+ #sales-app .ws-out {gap:9px}
+ #sales-app .ws-inline {flex-wrap:wrap}
+ #sales-app .ws-inline button {min-height:40px}
+ #sales-app .ws-taskrow {grid-template-columns:1fr auto;gap:9px}
+ .ws-taskrow>div:nth-child(2) {grid-column:1/-1;grid-row:1}
+ .ws-taskrow>.ws-inline {grid-column:1/-1}
+ .ws-heading-row {align-items:flex-start;flex-wrap:wrap}
+ #sales-app .ws-lead {grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ #sales-app .ws-lead .ws-person {grid-row:3;grid-column:1}
+ #sales-app .ws-lead>svg {grid-column:2;grid-row:3}
+ #sales-app .sales-toolbar .sales-actions {gap:10px}
+ #sales-app .ws-record {grid-template-columns:1fr;gap:11px}
+ #sales-app .sales-panel {padding:16px}
+ #sales-app .sales-toolbar {gap:4px 12px}
+ #sales-app .sales-view-options {min-width:158px}
+ #sales-app .sales-owner-grid .sales-pair {display:grid;grid-template-columns:104px minmax(0,1fr)}
+ #sales-app #sales-filters .sales-field input,#sales-app #sales-filters .sales-field select {font-size:16px;min-width:0;padding:9px}
+}
+@container workspace (max-width:365px){
+ #sales-app .ws-agent svg,#sales-app .sales-heading .primary svg {display:none}
+ #sales-app .ws-agent,#sales-app .sales-heading .primary {padding-inline:7px}
+ #sales-app .sales-heading h1 {font-size:20px}
+ #sales-app .ws-switch button {padding:8px 6px}
+ #sales-app .ws-switch button b {font-size:11px}
+ #sales-app .ws-agenda>.ws-head select {max-width:49%;width:138px;padding-inline:6px}
+ #sales-app .ws-head h2 {font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+ #sales-app .ws-track i {animation:none}
+ #sales-app .ws-job summary>.ws-icon {transition:none}
+}
+
+
+#sales-app {scroll-margin-top:90px}
+#sales-app .ws-compact-filters {grid-template-columns:repeat(2,minmax(0,225px))}
+#sales-app .ws-peek {display:none}
+#sales-app .sales-detail-header {padding-bottom:16px}
+#sales-app .sales-detail-header>.sales-between:first-child {margin-bottom:9px}
+#sales-app[data-screen=detail] .sales-tabs {margin-bottom:6px}
+#sales-app .sales-status-control {grid-template-columns:auto 160px;align-items:center;gap:6px 10px;margin-top:9px;justify-content:start}
+#sales-app .sales-status-control select {padding:6px 8px;font-size:13px;min-height:36px}
+#sales-app .sales-status-control small {grid-column:1/-1;max-width:460px}
+#sales-app .ws-record .ws-route {min-height:32px}
+#sales-app .ws-record-title {min-width:0}
+#sales-app .ws-unfold .ws-last {font-size:12px}
+#sales-app .ws-unfold .ws-context {flex-wrap:wrap;gap:6px}
+#sales-app .sales-detail-header > .sales-between:first-child {flex-direction:row;align-items:center}
+@container workspace (max-width:800px){
+ #sales-app .ws-peek {display:flex;gap:7px;font-size:13px;justify-content:flex-start;padding:10px 14px;color:var(--s-green)}
+ #sales-app .ws-peek .ws-icon:last-child {margin-left:auto;transform:rotate(90deg)}
+ #sales-app .ws-peek[aria-expanded=true] .ws-icon:last-child {transform:rotate(-90deg)}
+ #sales-app .ws-peek[aria-expanded=false]~.ws-rail {display:none}
+ #sales-app .ws-layout {gap:12px}
+ #sales-app .ws-rail {grid-row:2}
+ #sales-app .ws-head .link {min-height:38px}
+ #sales-app .ws-report .ws-paper {padding:0 16px 14px}
+ #sales-app .sales-detail-header>.sales-between:last-child {flex-direction:column;gap:12px}
+}
+@container workspace (max-width:485px){
+ #sales-app .ws-compact-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #sales-app .ws-compact-filters select {text-overflow:ellipsis}
+ #sales-app .sales-tabs button {min-height:44px}
+ #sales-app .ws-rail .ws-stage {min-height:42px}
+ #sales-app .ws-record .ws-route {min-height:42px}
+ #sales-app .sales-task .sales-actions button {min-height:42px}
+}

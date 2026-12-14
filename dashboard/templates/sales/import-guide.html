@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sales lead CSV guide{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/sales.css',v='872-875-ui-review') }}">{% endblock %}
+{% block content %}
+<article class="sales sales-guide">
+<p><a href="/sales/">← Sales CRM</a></p><h1>Sales lead CSV guide</h1>
+<p><a href="/sales/api/import/template.csv" download>Download blank CSV template</a></p>
+<p>One lead per row. Only <strong>owner_name</strong> is required. A first name is enough. Leave unknown values empty; do not enter “N/A”, guessed contact details or placeholder links. Save as UTF-8 CSV, with at most 200 data rows and 500 KB per import.</p>
+<div class="sales-table-wrap"><table><thead><tr><th>Column header</th><th>Required?</th><th>Meaning and format</th></tr></thead><tbody>
+<tr><td>owner_name</td><td>Yes</td><td>Owner/contact name, also used as the opportunity title. Up to 240 characters.</td></tr>
+<tr><td>phone</td><td>No</td><td>Phone number as text, including country code when known. Preserve leading + and zeros in the spreadsheet.</td></tr>
+<tr><td>email</td><td>No</td><td>Valid email address when provided.</td></tr>
+<tr><td>property_address</td><td>No</td><td>Property address. Quote CSV values containing commas.</td></tr>
+<tr><td>bedrooms</td><td>No</td><td>Whole number from 0 to 100. Zero means a known studio; blank means unknown.</td></tr>
+<tr><td>bathrooms</td><td>No</td><td>Number from 0 to 100 in half-bath increments, for example 2.5. Blank means unknown.</td></tr>
+<tr><td>amenities</td><td>No</td><td>Special features separated by |, for example Waterfront|Hot tub.</td></tr>
+<tr><td>salesperson</td><td>No</td><td>Exact eligible team member name or numeric user ID from the CRM. Names must be unique. Blank leaves the lead unassigned.</td></tr>
+<tr><td>lead_status</td><td>No</td><td>New, Contacted, Qualified, or Closed/Lost. Blank defaults to New.</td></tr>
+<tr><td>lead_source</td><td>No</td><td>Research source/campaign name. Matches an existing active source or creates it. Blank uses the source selected during import, or Manual entry.</td></tr>
+<tr><td>source_evidence_url</td><td>No</td><td>An HTTPS evidence link. Blank is allowed.</td></tr>
+<tr><td>internal_notes</td><td>No</td><td>Initial conversation/research notes, saved as a separate timestamped note attributed to the importer.</td></tr>
+</tbody></table></div>
+<p>Keep the exact headers from the template. You may omit optional columns. Preview every import. Review suggested matches against existing CRM records and the numbered rows in your file before saving. Import creates leads; it does not overwrite or automatically merge existing records. Retrying an unchanged import returns its existing records.</p>
+<p>Phone, email and address appear on the main list. Bedrooms, bathrooms, amenities, source and notes appear in expanded lead details. Additional properties and contacts can be linked after import.</p>
+<p>Legacy files using the earlier <code>title</code> header are still accepted with their original mapping. Use the downloadable template for new research. No currency column is needed; monetary values elsewhere in Sales remain USD.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T06:56:08Z",
+  "title": "Design System: Cotton Candy · Owner sales",
+  "extensions": {
+    "colorMeta": {
+      "action": {
+        "role": "primary",
+        "displayName": "Action",
+        "canonical": "#3054bd",
+        "tonalRamp": [
+          "#030823",
+          "#0d1e53",
+          "#1d398d",
+          "#3256bf",
+          "#537ce6",
+          "#81a2f0",
+          "#b6caf8",
+          "#e8effd"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Action Hover",
+        "canonical": "#24429a",
+        "tonalRamp": [
+          "#030920",
+          "#10204d",
+          "#223c84",
+          "#3859b3",
+          "#5a7ed9",
+          "#86a3e6",
+          "#b8caf2",
+          "#e9effb"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Link",
+        "canonical": "#3052ba",
+        "tonalRamp": [
+          "#030822",
+          "#0e1e52",
+          "#1f398d",
+          "#3356bf",
+          "#557ce5",
+          "#82a2ef",
+          "#b6caf8",
+          "#e8effd"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus",
+        "canonical": "#4671dc",
+        "tonalRamp": [
+          "#020823",
+          "#0c1f53",
+          "#1b3a8d",
+          "#2f57bf",
+          "#517de6",
+          "#80a3f0",
+          "#b5cbf8",
+          "#e7effd"
+        ]
+      },
+      "filter": {
+        "role": "primary",
+        "displayName": "Filter",
+        "canonical": "#284cb6",
+        "tonalRamp": [
+          "#020823",
+          "#0c1e53",
+          "#1c398f",
+          "#3056c1",
+          "#527ce7",
+          "#80a2f1",
+          "#b5caf9",
+          "#e8effe"
+        ]
+      },
+      "filter-wash": {
+        "role": "primary",
+        "displayName": "Filter Wash",
+        "canonical": "#eaf0ff",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#21242a",
+          "#3e424c",
+          "#5b606d",
+          "#7e8390",
+          "#a1a4ae",
+          "#c8cad0",
+          "#eeeef0"
+        ]
+      },
+      "overdue": {
+        "role": "secondary",
+        "displayName": "Overdue",
+        "canonical": "#aa3528",
+        "tonalRamp": [
+          "#1c0201",
+          "#460b06",
+          "#791a11",
+          "#a63125",
+          "#ce594a",
+          "#e08a7c",
+          "#f0bcb3",
+          "#fbeae7"
+        ]
+      },
+      "pricing": {
+        "role": "secondary",
+        "displayName": "Pricing",
+        "canonical": "#68469f",
+        "tonalRamp": [
+          "#0e061c",
+          "#2a1845",
+          "#4c3077",
+          "#6c4aa4",
+          "#8f6fc9",
+          "#ac97da",
+          "#cfc3eb",
+          "#f0ecf9"
+        ]
+      },
+      "waiting": {
+        "role": "secondary",
+        "displayName": "Waiting",
+        "canonical": "#2d50ad",
+        "tonalRamp": [
+          "#030920",
+          "#0e204e",
+          "#203b87",
+          "#3559b7",
+          "#577edd",
+          "#84a3e9",
+          "#b7cbf4",
+          "#e8effc"
+        ]
+      },
+      "contacted": {
+        "role": "secondary",
+        "displayName": "Contacted",
+        "canonical": "#4364d4",
+        "tonalRamp": [
+          "#030823",
+          "#0f1d54",
+          "#213790",
+          "#3654c3",
+          "#577ae9",
+          "#83a1f2",
+          "#b6cafa",
+          "#e8eefe"
+        ]
+      },
+      "qualified": {
+        "role": "secondary",
+        "displayName": "Qualified",
+        "canonical": "#188a7b",
+        "tonalRamp": [
+          "#010f0c",
+          "#032b25",
+          "#0b4d44",
+          "#156f63",
+          "#309687",
+          "#73b3a7",
+          "#b0d3cc",
+          "#e6f1ef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#18243b",
+        "tonalRamp": [
+          "#080b12",
+          "#1d2431",
+          "#374358",
+          "#52617b",
+          "#75849f",
+          "#9aa5ba",
+          "#c4cbd7",
+          "#eceef2"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#52627b",
+        "tonalRamp": [
+          "#080b12",
+          "#1c2431",
+          "#364357",
+          "#51617a",
+          "#74849e",
+          "#99a5b9",
+          "#c4cbd7",
+          "#eceff2"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#606060",
+          "#838383",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#dce3ed",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#212428",
+          "#3e4349",
+          "#5b6169",
+          "#7e848c",
+          "#a0a5ac",
+          "#c8cbcf",
+          "#eeeef0"
+        ]
+      },
+      "row-line": {
+        "role": "neutral",
+        "displayName": "Row Line",
+        "canonical": "#e5eaf2",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3f4348",
+          "#5c6167",
+          "#7f838a",
+          "#a1a5aa",
+          "#c9cbce",
+          "#eeeeef"
+        ]
+      },
+      "open-row": {
+        "role": "neutral",
+        "displayName": "Open Row",
+        "canonical": "#f6f9ff",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232426",
+          "#404246",
+          "#5e6065",
+          "#818388",
+          "#a3a5a8",
+          "#c9cacd",
+          "#eeeeef"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Workspace heading"
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "List and panel headings"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Workspace copy"
+      },
+      "subject": {
+        "displayName": "Subject",
+        "purpose": "Action subject in Needs attention"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Header actions"
+      },
+      "deadline": {
+        "displayName": "Deadline",
+        "purpose": "Timing and review labels"
+      }
+    },
+    "shadows": [
+      {
+        "name": "editing-dialog",
+        "value": "0 24px 90px #142d2533",
+        "purpose": "Native sales editor"
+      }
+    ],
+    "backdropFilter": "blur(2px)",
+    "focusRing": {
+      "outline": "3px solid #4671dc",
+      "outlineOffset": "1px",
+      "viewTabOffset": "-3px"
+    },
+    "motion": [
+      {
+        "name": "chevron",
+        "value": "transform .16s ease-out",
+        "purpose": "Open an action row"
+      },
+      {
+        "name": "stage-fill",
+        "value": "ws-fill .32s cubic-bezier(.2,.8,.2,1) both",
+        "purpose": "Show a stage’s share of open leads"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "workspace-narrow-rail",
+        "value": "940px"
+      },
+      {
+        "name": "workspace-pipeline-disclosure",
+        "value": "800px"
+      },
+      {
+        "name": "workspace-stacked",
+        "value": "645px"
+      },
+      {
+        "name": "workspace-touch",
+        "value": "485px"
+      },
+      {
+        "name": "workspace-text-actions",
+        "value": "365px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "New lead",
+      "kind": "button",
+      "refersTo": "new-lead",
+      "description": "Start a new lead.",
+      "html": "<button type=\"button\" class=\"ds-new-lead\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 4v16M4 12h16\"/></svg>New lead</button>",
+      "css": ".ds-new-lead{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-new-lead{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:9px 14px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:600;text-decoration:none;white-space:nowrap;background:#3054bd;color:#fff;border:1px solid #3054bd}.ds-new-lead:hover:not(:disabled),.ds-new-lead:active{background:#24429a;border-color:#24429a}.ds-new-lead:focus-visible{outline:3px solid #4671dc;outline-offset:1px}.ds-new-lead:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Sales agent",
+      "kind": "button",
+      "refersTo": "sales-agent",
+      "description": "Open the review workspace.",
+      "html": "<a href=\"#sales-agent\" class=\"ds-sales-agent\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m9.5 3 2.4 7.1L19 12.5l-7.1 2.4L9.5 22l-2.4-7.1L0 12.5l7.1-2.4zM19 2v6m-3-3h6\"/></svg>Sales agent</a>",
+      "css": ".ds-sales-agent{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-sales-agent{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:9px 14px;border-radius:8px;font-size:13px;line-height:1.4;font-weight:600;text-decoration:none;white-space:nowrap;background:#fff;color:#304a88;border:1px solid #d0d9e8}.ds-sales-agent:hover:not(:disabled),.ds-sales-agent:active{background:#edf2ff;border-color:#d0d9e8}.ds-sales-agent svg{color:#4a61c5}.ds-sales-agent:focus-visible{outline:3px solid #4671dc;outline-offset:1px}.ds-sales-agent:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Workspace views",
+      "kind": "nav",
+      "refersTo": "view-tab",
+      "description": "Mark the current view within Sales.",
+      "html": "<nav class=\"ds-views\" aria-label=\"Sales workspace\"><button aria-current=\"page\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M4 5h16v16H4z M4 10h16 M8 3v4m8-4v4 M8 14h2v2H8z\"/></svg>Today</button><button><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 5 6\"/></svg>Leads</button><button><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m2 7 2 2 4-5m-6 12 2 2 4-5M12 7h10M12 16h10\"/></svg>Tasks</button></nav>",
+      "css": ".ds-views button{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-views{display:flex;gap:26px;overflow-x:auto;border-bottom:1px solid #dce3ed}.ds-views button{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 2px;font-size:14px;line-height:1.35;font-weight:550;border:0;border-bottom:2px solid transparent;color:#52627b;background:transparent}.ds-views button[aria-current=page]{color:#2d50bf;border-color:#3456c1}.ds-views button:hover,.ds-views button:active{color:#23419a;border-color:#9baee1}.ds-views button:focus-visible{outline:3px solid #4671dc;outline-offset:-3px}.ds-views button:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Responsible person",
+      "kind": "input",
+      "refersTo": "person-select",
+      "description": "Narrow the list to one person or management.",
+      "html": "<select aria-label=\"Filter by responsible person\" class=\"ds-person-select\"><option>Everyone</option><option>Maya Lee</option><option>Management</option></select>",
+      "css": ".ds-person-select{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-person-select{background:#fff;border:1px solid #ccd6e4;border-radius:7px;min-height:34px;padding:6px 9px;font-size:13px;line-height:1.4;appearance:auto}.ds-person-select:hover,.ds-person-select:active{cursor:pointer}.ds-person-select:focus{box-shadow:0 0 0 3px rgba(49,88,216,.11)}.ds-person-select:focus-visible{outline:3px solid #4671dc;outline-offset:1px}"
+    },
+    {
+      "name": "Action filters",
+      "kind": "chip",
+      "refersTo": "filter-selected",
+      "description": "Show counts for the current person.",
+      "html": "<div class=\"ds-filters\"><button aria-pressed=\"true\">All <b>6</b></button><button aria-pressed=\"false\">Overdue <b class=\"ds-late\">2</b></button><button aria-pressed=\"false\">Replies <b>2</b></button></div>",
+      "css": ".ds-filters button{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-filters{display:flex;gap:4px;flex-wrap:wrap}.ds-filters button{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:6px 10px;border:0;border-radius:7px;font-size:13px;font-weight:550;line-height:1.35;color:#52627b;background:transparent}.ds-filters b{font-weight:650;font-size:12px}.ds-filters .ds-late{color:#aa3528}.ds-filters button[aria-pressed=true],.ds-filters button:hover,.ds-filters button:active{color:#284cb6;background:#eaf0ff}.ds-filters button:focus-visible{outline:3px solid #4671dc;outline-offset:1px}.ds-filters button:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Needs attention",
+      "kind": "custom",
+      "refersTo": "agenda-row",
+      "description": "Read the due label and assignee, then expand to see the lead salesperson.",
+      "html": "<details class=\"ds-job\"><summary><span class=\"ds-flag\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l3 2\"/></svg></span><span class=\"ds-subject\"><strong>Discuss the home care plan</strong><span>Nina Ellis · Due Dec 12</span></span><span class=\"ds-timing\"><b>1d overdue</b><small>Maya Lee</small></span><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg></summary><div class=\"ds-detail\">Maya Lee · Lead salesperson</div></details>",
+      "css": ".ds-job summary{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-job{container-type:inline-size;border-top:1px solid #e5eaf2;background:#fff}.ds-job summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto 17px;align-items:center;gap:12px;padding:17px 21px;line-height:1.45;list-style:none}.ds-job summary::-webkit-details-marker{display:none}.ds-job summary:hover,.ds-job summary:active,.ds-job[open]{background:#f6f9ff}.ds-flag{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff0eb;color:#b73f2b}.ds-subject,.ds-timing{display:grid;gap:4px;overflow-wrap:anywhere}.ds-subject strong{font-weight:630}.ds-subject span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#52627b}.ds-timing{text-align:right}.ds-timing b{font-weight:650;font-size:12px;color:#aa3528}.ds-timing small{font-size:12px;color:#52627b}.ds-job summary>svg{color:#71819c;transition:transform .16s ease-out}.ds-job[open] summary>svg{transform:rotate(90deg)}.ds-detail{padding:0 21px 19px 67px;color:#52627b;font:12px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif}@container (max-width:645px){.ds-job summary{grid-template-columns:29px minmax(0,1fr) 15px;gap:6px 10px;padding:14px}.ds-flag{width:29px;height:29px;align-self:start}.ds-timing{grid-area:2/2;display:flex;gap:7px;flex-wrap:wrap;text-align:left}.ds-job summary>svg{grid-area:1/3/3/4}.ds-detail{padding-left:15px}}@media(prefers-reduced-motion:reduce){.ds-job summary>svg{transition:none}}.ds-job summary:focus-visible{outline:3px solid #4671dc;outline-offset:1px}"
+    },
+    {
+      "name": "Open pipeline",
+      "kind": "card",
+      "refersTo": "pipeline",
+      "description": "Read each stage as a share of open leads and select it to inspect the records.",
+      "html": "<section class=\"ds-pipeline\"><h2>Open pipeline</h2><div><strong>5</strong> open leads</div><button><span>New</span><b>0</b><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg><span class=\"ds-track\"><i style=\"width:0%;background:#8294bf\"></i></span></button><button><span>Contacted</span><b>2</b><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg><span class=\"ds-track\"><i style=\"width:40%;background:#4364d4\"></i></span></button><button><span>Qualified</span><b>3</b><svg aria-hidden=\"true\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg><span class=\"ds-track\"><i style=\"width:60%;background:#188a7b\"></i></span></button></section>",
+      "css": ".ds-pipeline button{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-pipeline{padding:0 21px 12px;background:#fff;border:1px solid #dce3ed;border-radius:13px;font:13px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;color:#52627b}.ds-pipeline h2{margin:17px 0 9px;font-size:17px;line-height:1.35;font-weight:680;letter-spacing:-.025em;color:#18243b}.ds-pipeline div{margin-bottom:10px}.ds-pipeline strong{font-size:27px;line-height:1.25;color:#18243b;margin-right:7px}.ds-pipeline button{display:grid;grid-template-columns:76px minmax(16px,1fr) 26px 14px;gap:7px;align-items:center;min-height:37px;width:100%;padding:7px 0;border:0;border-radius:6px;background:#fff;color:#52627b;font-size:13px;line-height:1.35;font-weight:500;text-align:left}.ds-pipeline button:hover,.ds-pipeline button:active{background:#eff4ff}.ds-pipeline b{text-align:right;color:#18243b;font-size:14px;font-weight:650}.ds-pipeline svg{color:#71819c}.ds-track{grid-area:1/2;height:8px;border-radius:3px;background:#edf1f6;overflow:hidden}.ds-track i{display:block;height:100%;border-radius:inherit;animation:ds-fill .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}@keyframes ds-fill{from{transform:scaleX(.08)}to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){.ds-track i{animation:none}}.ds-pipeline button:focus-visible{outline:3px solid #4671dc;outline-offset:1px}"
+    },
+    {
+      "name": "Team workload",
+      "kind": "button",
+      "refersTo": "team-row",
+      "description": "Filter the work list by the person responsible.",
+      "html": "<button class=\"ds-team-row\" aria-pressed=\"false\" aria-label=\"Maya Lee, 5 actions, 2 late\"><span><b aria-hidden=\"true\">ML</b>Maya Lee</span><b>5</b><b>2</b></button>",
+      "css": ".ds-team-row{box-sizing:border-box;font:400 14px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.006em;color:#18243b;cursor:pointer}.ds-team-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 30px;align-items:center;gap:6px;min-height:38px;width:100%;padding:9px 0;border:0;border-top:1px solid #ebeff5;background:#fff;font-size:13px;line-height:1.35;font-weight:550;text-align:right}.ds-team-row span{display:flex;align-items:center;text-align:left;gap:8px}.ds-team-row span b{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#d9f1ec;color:#1c655a;line-height:1;font-size:10px}.ds-team-row>b:last-child{color:#aa3528}.ds-team-row:hover,.ds-team-row:active{background:#eff4ff}.ds-team-row[aria-pressed=true]{background:#edf2ff;color:#3052ba}.ds-team-row:focus-visible{outline:3px solid #4671dc;outline-offset:1px}.ds-team-row:disabled{opacity:.55;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Hospitality shift handover",
+    "overview": "The next manager should be able to read down a single column and see which decisions are waiting, when a follow-up is due and who owns it. A short line under each subject gives the reason. Opening the row reveals the history and the next action in place.\n\nThese patterns apply to `#sales-app` in the Cotton Candy web shell. The shell supplies the surrounding navigation, canvas and font stack. Within Owner sales, thin rules group the work, and the right column gives managers a way to check the pipeline and filter by teammate.",
+    "keyCharacteristics": [
+      "White panels with one rule between adjacent actions.",
+      "Deadlines and responsible names kept together.",
+      "Text labels beside color cues and exact counts beside bars."
+    ],
+    "rules": [
+      {
+        "name": "The Status Label Rule",
+        "body": "Keep the words “Overdue”, “Waiting” or “Pricing review” visible with their color cues so the row still makes sense without color.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the due label and responsible person together when a row wraps.",
+      "Do show a numeric count beside each pipeline bar, including zero.",
+      "Do identify the configured sales time zone beside the date."
+    ],
+    "donts": [
+      "Don't add pending inquiries to the open-lead count.",
+      "Don't use a lead’s salesperson as a substitute for the task assignee.",
+      "Don't apply the dialog shadow to list rows or pipeline panels."
+    ]
+  }
+}

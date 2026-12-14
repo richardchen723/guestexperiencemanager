@@ -27,6 +27,12 @@ Only an approved browser user with `sales` can operate the workspace. `sales_man
 
 Browser mutations require a session CSRF token. Responses are private/no-store. Text is escaped in the UI, links are HTTPS-validated, JSON/CSV size is bounded, imports require a signed expiring preview proof, and spreadsheet formula prefixes are escaped on export.
 
+Source evidence links are optional at capture and failed-intake correction. The
+forms explicitly label this and explain that no placeholder is needed (ticket
+868). Empty values remain empty; non-empty values must still be HTTPS URLs.
+Existing evidence links remain original source data and are preserved by later
+opportunity edits. No schema change or existing-record update is required.
+
 Time is stored in UTC and presented in `America/Los_Angeles` by default. Local input rejects nonexistent DST times and requires an explicit occurrence when an hour repeats. Reminder intervals and business guidance remain unset until configured by the team.
 
 ## Deployment

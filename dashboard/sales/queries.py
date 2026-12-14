@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import and_, func, or_, select
 
 from . import validation as v
+from .caller import caller_status, status_expression
 from .models import (Account, Activity, Agreement, Contact, Deal, DealContact, DealProperty,
                      Handoff, Intake, Notice, Permission, Property, Proposal, Source,
                      StageHistory, Task)
@@ -32,6 +33,7 @@ class QueryMixin:
         props = cached["props"] if cached else self.db.execute(select(Property, DealProperty).join(DealProperty, Property.id == DealProperty.property_id).where(DealProperty.deal_id == deal.id)).all()
         account = cached["account"] if cached else (self.db.get(Account, deal.account_id) if deal.account_id else None)
         source = cached["source"] if cached else self.db.get(Source, deal.source_id)
+        contacts = cached["contacts"] if cached else self.db.scalars(select(Contact).join(DealContact, Contact.id == DealContact.contact_id).where(DealContact.deal_id == deal.id).order_by(Contact.id)).all()
         agreement = cached["agreement"] if cached else self.db.scalar(select(Agreement).where(Agreement.deal_id == deal.id))
         handoff = cached["handoff"] if cached else (self.db.get(Handoff, agreement.id) if agreement else None)
         active_props = [link for prop, link in props if link.disposition != "not_signed"]
@@ -40,10 +42,15 @@ class QueryMixin:
         last_stage = cached["last_stage"] if cached else self.db.scalar(select(StageHistory.entered_at).where(StageHistory.deal_id == deal.id).order_by(StageHistory.id.desc()).limit(1))
         return v.jsonable({**record(deal, "id version title account_id source_id source_reference assigned_user_id stage outcome outcome_reason revisit_at priority summary discovery_notes expected_close_date last_inbound_at last_outbound_at needs_reply is_test created_at updated_at closed_at acquisition_cost"),
             "code": f"EH-{deal.id:04d}", "account_name": account.name if account else None,
+            "lead_status": caller_status(deal), "caller_workflow": deal.lead_status is not None,
+            "lead_status_label": v.LEAD_STATUSES.get(caller_status(deal), "Won / signed"),
+            "owner_name": contacts[0].name if contacts else (account.name if account else deal.title),
+            "contact_summary": [record(c, "id name email phone") for c in contacts],
             "assigned_name": self.users.get(deal.assigned_user_id, {}).get("name", "Unassigned" if not deal.assigned_user_id else "Former team member"),
             "source_name": source.name, "source_kind": source.kind,
             "properties": [{**record(prop, "id version name address market property_type bedrooms bathrooms amenities rental_status listing_id"),
                              **record(link, "rental_revenue management_revenue disposition")} for prop, link in props],
+            "next_task": self.task_dict(cached["earliest"]) if cached and cached["earliest"] else None,
             "primary_task": self.task_dict(primary) if primary else None,
             "overdue": bool(primary and primary.due_at < self.now and deal.outcome == "open"),
             "missing_action": deal.outcome == "open" and not primary,
@@ -60,16 +67,24 @@ class QueryMixin:
         if not deals: return []
         ids = [d.id for d in deals]
         properties = defaultdict(list)
+        contacts = defaultdict(list)
+        for contact, deal_id in self.db.execute(select(Contact, DealContact.deal_id).join(DealContact, Contact.id == DealContact.contact_id).where(DealContact.deal_id.in_(ids)).order_by(Contact.id)):
+            contacts[deal_id].append(contact)
         for prop, scope in self.db.execute(select(Property, DealProperty).join(DealProperty, Property.id == DealProperty.property_id).where(DealProperty.deal_id.in_(ids))):
             properties[scope.deal_id].append((prop, scope))
-        tasks = {t.deal_id: t for t in self.db.scalars(select(Task).where(Task.deal_id.in_(ids), Task.status == "open", Task.is_primary.is_(True)))}
+        tasks, earliest = {}, {}
+        for task in self.db.scalars(select(Task).where(Task.deal_id.in_(ids), Task.status == "open")
+                                    .order_by(Task.due_at, Task.id)):
+            earliest.setdefault(task.deal_id, task)
+            if task.is_primary:
+                tasks[task.deal_id] = task
         accounts = {a.id: a for a in self.db.scalars(select(Account).where(Account.id.in_({d.account_id for d in deals if d.account_id})))}
         sources = {s.id: s for s in self.db.scalars(select(Source).where(Source.id.in_({d.source_id for d in deals})))}
         agreements = {a.deal_id: a for a in self.db.scalars(select(Agreement).where(Agreement.deal_id.in_(ids)))}
         handoffs = {h.agreement_id: h for h in self.db.scalars(select(Handoff).where(Handoff.agreement_id.in_([a.id for a in agreements.values()])))}
         latest = select(func.max(StageHistory.id)).where(StageHistory.deal_id.in_(ids)).group_by(StageHistory.deal_id)
         stages = {h.deal_id: h.entered_at for h in self.db.scalars(select(StageHistory).where(StageHistory.id.in_(latest)))}
-        self._summary_cache = {d.id: {"props": properties[d.id], "primary": tasks.get(d.id), "account": accounts.get(d.account_id),
+        self._summary_cache = {d.id: {"props": properties[d.id], "contacts": contacts[d.id], "primary": tasks.get(d.id), "earliest": earliest.get(d.id), "account": accounts.get(d.account_id),
             "source": sources[d.source_id], "agreement": agreements.get(d.id), "handoff": handoffs.get(agreements[d.id].id) if d.id in agreements else None,
             "last_stage": stages.get(d.id)} for d in deals}
         try: return [self.summary(d) for d in deals]
@@ -78,7 +93,7 @@ class QueryMixin:
     def detail(self, identity):
         deal = self.deal(identity)
         result = self.summary(deal)
-        contacts = self.db.execute(select(Contact, DealContact).join(DealContact, Contact.id == DealContact.contact_id).where(DealContact.deal_id == deal.id)).all()
+        contacts = self.db.execute(select(Contact, DealContact).join(DealContact, Contact.id == DealContact.contact_id).where(DealContact.deal_id == deal.id).order_by(Contact.id)).all()
         result["contacts"] = [{**record(c, "id version name email phone preferred_channel"), "role": link.role,
                                "permissions": [self.permission_state(c.id, channel) for channel in v.CHANNELS]} for c, link in contacts]
         result["qualification"] = deal.qualification
@@ -118,6 +133,8 @@ class QueryMixin:
             statement = statement.where(Deal.id.in_(select(DealProperty.deal_id).join(Property).where(Property.market == filters["market"])))
         if filters.get("outcome"):
             statement = statement.where(Deal.outcome == v.choice(filters["outcome"], v.OUTCOMES, "outcome"))
+        if filters.get("lead_status"):
+            statement = statement.where(status_expression() == v.choice(filters['lead_status'], (*v.LEAD_STATUSES, 'won'), 'lead status'))
         if filters.get("priority"):
             statement = statement.where(Deal.priority == v.choice(filters["priority"], ("low", "normal", "high"), "priority"))
         pending_handoffs = select(Agreement.deal_id).join(Handoff, Agreement.id == Handoff.agreement_id).where(Handoff.status == "pending")
@@ -149,6 +166,20 @@ class QueryMixin:
         elif queue != "all": raise v.SalesError("Unknown attention queue.")
         return statement
 
+    def order_leads(self, statement, filters):
+        sort = filters.get("sort", "updated")
+        options = {"updated": Deal.updated_at, "created": Deal.created_at, "title": Deal.title,
+                   "stage": Deal.stage, "assigned": Deal.assigned_user_id}
+        if sort == "owner":
+            contact_name = (select(Contact.name).join(DealContact, DealContact.contact_id == Contact.id)
+                            .where(DealContact.deal_id == Deal.id).order_by(Contact.id).limit(1).scalar_subquery())
+            account_name = select(Account.name).where(Account.id == Deal.account_id).scalar_subquery()
+            options["owner"] = func.lower(func.coalesce(contact_name, account_name, Deal.title))
+        if sort not in options: raise v.SalesError("Unknown sort column.")
+        direction = v.choice(filters.get("direction", "asc" if sort == "owner" else "desc"), ("asc", "desc"), "sort direction")
+        order = options[sort].asc().nulls_last() if direction == "asc" else options[sort].desc().nulls_last()
+        return statement.order_by(order, Deal.id)
+
     def listing(self, filters):
         try: page, size = int(filters.get("page", 1)), int(filters.get("page_size", 30))
         except (ValueError, TypeError): raise v.SalesError("Page and page_size must be integers.") from None
@@ -156,13 +187,7 @@ class QueryMixin:
         v.integer(size, "Page size", 1, 100)
         statement = self.filtered(filters)
         total = self.db.scalar(select(func.count()).select_from(statement.subquery()))
-        sort = filters.get("sort", "updated")
-        options = {"updated": Deal.updated_at, "created": Deal.created_at, "title": Deal.title,
-                   "stage": Deal.stage, "assigned": Deal.assigned_user_id}
-        if sort not in options: raise v.SalesError("Unknown sort column.")
-        direction = v.choice(filters.get("direction", "desc"), ("asc", "desc"), "sort direction")
-        order = options[sort].asc().nulls_last() if direction == "asc" else options[sort].desc().nulls_last()
-        rows = self.db.scalars(statement.order_by(order, Deal.id).limit(size).offset((page-1)*size))
+        rows = self.db.scalars(self.order_leads(statement, filters).limit(size).offset((page-1)*size))
         return {"deals": self.summaries(rows), "total": total, "page": page, "page_size": size}
 
     def tasks_listing(self, filters):

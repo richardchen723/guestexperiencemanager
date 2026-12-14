@@ -61,6 +61,8 @@ class WorkflowMixin:
     def transition(self, identity, data):
         v.fields(data, {"version", "stage", "outcome", "reason", "revisit_at", "revisit_local", "fold", "next_action"})
         deal = self.edit(identity, data)
+        if deal.lead_status is not None:
+            raise v.SalesError('Use Update status for this lead in the simplified caller workflow.')
         if deal.outcome == "won":
             raise v.SalesError("Signed agreements remain won. Manage their operational progress in onboarding.")
         outcome = v.choice(data.get("outcome", deal.outcome), v.OUTCOMES[:-1], "outcome")

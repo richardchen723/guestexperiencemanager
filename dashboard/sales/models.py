@@ -91,6 +91,8 @@ class Deal(Versioned, Base):
                      CheckConstraint("currency = 'USD'", name="sales_deal_usd"),)
     id = Column(Integer, primary_key=True)
     title = Column(String(240), nullable=False)
+    # Caller status is separate from the retained commercial stage history.
+    lead_status = Column(String(30), index=True)
     account_id = Column(Integer, ForeignKey("sales.accounts.id"), index=True)
     source_id = Column(Integer, ForeignKey("sales.sources.id"), nullable=False, index=True)
     source_reference = Column(Text)
@@ -300,6 +302,8 @@ def migrate(connection):
     connection.execute(text("SELECT pg_advisory_xact_lock(84320261028)"))
     connection.execute(CreateSchema("sales", if_not_exists=True))
     Base.metadata.create_all(connection)
+    connection.execute(text("ALTER TABLE sales.deals ADD COLUMN IF NOT EXISTS lead_status VARCHAR(30)"))
+    connection.execute(text("CREATE INDEX IF NOT EXISTS ix_sales_deals_lead_status ON sales.deals (lead_status)"))
     connection.execute(text("ALTER TABLE sales.contact_permissions ADD COLUMN IF NOT EXISTS endpoint_value VARCHAR(320)"))
     connection.execute(text("INSERT INTO sales.settings (id, version, timezone, created_at, updated_at) VALUES (1, 1, 'America/Los_Angeles', now(), now()) ON CONFLICT (id) DO NOTHING"))
     connection.execute(text("""CREATE OR REPLACE FUNCTION sales.reject_history_edit() RETURNS trigger AS $$
@@ -308,3 +312,31 @@ def migrate(connection):
     for name in ("activities", "stage_history", "contact_permissions", "proposals", "proposal_actions", "agreements"):
         connection.execute(text(f"DROP TRIGGER IF EXISTS immutable_history ON sales.{name}"))
         connection.execute(text(f"CREATE TRIGGER immutable_history BEFORE UPDATE OR DELETE ON sales.{name} FOR EACH ROW EXECUTE FUNCTION sales.reject_history_edit()"))
+
+
+class OwnerInquiry(Versioned, Base):
+    """Unverified evidence. No contact or sales opportunity until a person confirms it."""
+    __tablename__ = "agent_inquiries"
+    id = Column(Integer, primary_key=True)
+    reference = Column(String(280), unique=True, nullable=False)
+    received_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    payload = Column(Document, nullable=False)
+    channels = Column(Document, nullable=False)
+    delivery = Column(String(20))
+    state = Column(String(20), nullable=False, default="pending", index=True)
+    deal_id = Column(Integer, ForeignKey("sales.deals.id"))
+    reviewed_by = Column(String(240))
+
+
+class OwnerEstimate(Base):
+    """The three rendered documents are frozen together. A revision is a new row."""
+    __tablename__ = "agent_estimates"
+    __table_args__ = (UniqueConstraint("deal_id", "number"),)
+    id = Column(Integer, primary_key=True)
+    deal_id = Column(Integer, ForeignKey("sales.deals.id"), nullable=False)
+    number = Column(Integer, nullable=False)
+    packet = Column(Document, nullable=False)
+    prepared_by = Column(String(240), nullable=False)
+    prepared_at = Column(DateTime(timezone=True), nullable=False)
+    approved_by = Column(String(240))
+    approved_at = Column(DateTime(timezone=True))
